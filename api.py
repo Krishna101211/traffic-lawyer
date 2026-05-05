@@ -3,14 +3,18 @@ import os
 import re
 import random
 from typing import Optional
+from contextlib import asynccontextmanager
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from lawyer_friend.config import config
+from lawyer_friend.utils import logger
 
 try:
     from lawyer_friend.agent import aget_answer
@@ -23,12 +27,16 @@ try:
         _verify_user,
         _user_exists,
         _get_full_name,
+        _get_user,
+        _check_admin,
     )
 except Exception:
     _create_user = None
     _verify_user = None
     _user_exists = None
     _get_full_name = None
+    _get_user = None
+    _check_admin = None
 
 try:
     from lawyer_friend.memory import get_session, save_session
@@ -42,15 +50,52 @@ except Exception:
     validate_input = None
     sanitize_input = None
 
-app = FastAPI(title="Lawyer Friend API", version="1.0.0")
+try:
+    from lawyer_friend.ingest import ingest_data, is_data_ingested
+except Exception as e:
+    logger.warning(f"Ingest module not available: {e}")
+    ingest_data = None
+    is_data_ingested = None
+
+STATIC_DIR = os.path.join(
+    os.path.dirname(__file__), "frontend", "s2c", "screenshot-to-code-main", "dist"
+)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    logger.info("Starting Lawyer Friend API...")
+
+    if ingest_data is not None and is_data_ingested is not None:
+        if not is_data_ingested():
+            logger.info("No data found in vector DB, starting ingestion...")
+            try:
+                result = ingest_data()
+                logger.info(f"Ingestion complete: {result}")
+            except Exception as e:
+                logger.error(f"Ingestion failed: {e}")
+        else:
+            logger.info("Vector DB already has data, skipping ingestion")
+
+    yield
+
+    logger.info("Shutting down Lawyer Friend API...")
+
+
+app = FastAPI(title="Lawyer Friend API", version="1.0.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:8080", "http://localhost:5173"],
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+GUEST_FREE_QUESTIONS = 3
+LOGGED_IN_FREE_QUESTIONS = 3
+
+guest_question_counts = {}
 
 GREETING_PATTERNS = re.compile(
     r"^(hi|hello|hey|howdy|greetings|good\s*(morning|afternoon|evening|night)|"
@@ -88,14 +133,14 @@ INSTANT_GREETING_RESPONSES = [
 INSTANT_IDENTITY_RESPONSE = (
     "Main hoon **Lawyer Friend** — aapka apna legal assistant jo **Maharashtra Traffic Rules aur Motor Vehicle Laws** mein specialize karta hai.\n\n"
     "**Main aapki kya madad kar sakta hoon:**\n\n"
-    "🚦 **Traffic Rules** — Koi bhi traffic rule samjhein simple language mein\n\n"
-    "💰 **Fines & Penalties** — Har violation ki exact penalty jaanein\n\n"
-    "🚑 **Accident Guide** — Step-by-step emergency guidance\n\n"
-    "📋 **Violation Check** — Apni situation batao, legal analysis paayein\n\n"
-    "📝 **License & RC** — DL, RC, permits — sab ki guidance\n\n"
-    "🛡️ **Aapke Rights** — Traffic police ke saamne aapke rights kya hain\n\n"
-    "👮 **Police Misconduct** — Agar officer galat behavior kare toh kya karein\n\n"
-    "📢 **Complaints** — Wrong challan challenge karna ya shikayat karna\n\n"
+    " **Traffic Rules** — Koi bhi traffic rule samjhein simple language mein\n\n"
+    " **Fines & Penalties** — Har violation ki exact penalty jaanein\n\n"
+    " **Accident Guide** — Step-by-step emergency guidance\n\n"
+    " **Violation Check** — Apni situation batao, legal analysis paayein\n\n"
+    " **License & RC** — DL, RC, permits — sab ki guidance\n\n"
+    " **Aapke Rights** — Traffic police ke saamne aapke rights kya hain\n\n"
+    " **Police Misconduct** — Agar officer galat behavior kare toh kya karein\n\n"
+    " **Complaints** — Wrong challan challenge karna ya shikayat karna\n\n"
     "Bas poocheye — main jawab doonga!"
 )
 
@@ -129,6 +174,8 @@ class SignupRequest(BaseModel):
     username: str
     password: str
     full_name: str
+    phone_number: str = ""
+    linkedin_profile: str = ""
 
 
 class LoginRequest(BaseModel):
@@ -139,6 +186,7 @@ class LoginRequest(BaseModel):
 class ChatRequest(BaseModel):
     question: str
     session_id: str
+    username: str = "guest"
 
 
 @app.post("/api/auth/signup")
@@ -150,7 +198,13 @@ async def signup(req: SignupRequest):
         raise HTTPException(status_code=409, detail="Username already exists")
 
     try:
-        _create_user(req.username, req.password, req.full_name)
+        _create_user(
+            req.username,
+            req.password,
+            req.full_name,
+            phone_number=req.phone_number,
+            linkedin_profile=req.linkedin_profile,
+        )
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to create user: {e}")
 
@@ -169,7 +223,13 @@ async def login(req: LoginRequest):
         return {"success": False, "error": "Invalid credentials"}
 
     full_name = _get_full_name(req.username)
-    return {"success": True, "username": req.username, "full_name": full_name}
+    is_admin = _check_admin(req.username) if _check_admin is not None else False
+    return {
+        "success": True,
+        "username": req.username,
+        "full_name": full_name,
+        "is_admin": is_admin,
+    }
 
 
 @app.post("/api/chat")
@@ -182,8 +242,36 @@ async def chat(req: ChatRequest):
     if sanitize_input is not None:
         req.question = sanitize_input(req.question)
 
+    is_admin = False
+    if _check_admin is not None and req.username != "guest":
+        is_admin = _check_admin(req.username)
+
+    if not is_admin:
+        key = req.session_id
+        count = guest_question_counts.get(key, 0)
+        if req.username == "guest":
+            if count >= GUEST_FREE_QUESTIONS:
+                return {
+                    "limit_reached": True,
+                    "error": "Free limit reached. Please login to ask more questions.",
+                    "questions_asked": count,
+                    "max_questions": GUEST_FREE_QUESTIONS,
+                    "requires_login": True,
+                }
+        else:
+            if count >= LOGGED_IN_FREE_QUESTIONS:
+                return {
+                    "limit_reached": True,
+                    "error": "Daily question limit reached. Please try again tomorrow.",
+                    "questions_asked": count,
+                    "max_questions": LOGGED_IN_FREE_QUESTIONS,
+                }
+
     instant = get_instant_response(req.question)
     if instant:
+        if not is_admin:
+            key = req.session_id
+            guest_question_counts[key] = guest_question_counts.get(key, 0) + 1
         return {
             "instant": True,
             "answer": instant,
@@ -199,11 +287,24 @@ async def chat(req: ChatRequest):
 
     try:
         answer, token_usage = await aget_answer(req.question, req.session_id)
+        if not is_admin:
+            key = req.session_id
+            guest_question_counts[key] = guest_question_counts.get(key, 0) + 1
+        remaining = None
+        if not is_admin:
+            key = req.session_id
+            asked = guest_question_counts.get(key, 0)
+            if req.username == "guest":
+                remaining = GUEST_FREE_QUESTIONS - asked
+            else:
+                remaining = LOGGED_IN_FREE_QUESTIONS - asked
         return {
             "instant": False,
             "answer": answer,
             "token_usage": token_usage,
             "question_type": "general",
+            "questions_remaining": remaining,
+            "is_admin": is_admin,
         }
     except Exception as e:
         return {"error": str(e)}
@@ -243,3 +344,23 @@ async def get_config():
         "max_questions": config.security.max_questions_per_session,
         "max_tokens": config.security.max_tokens_per_session,
     }
+
+
+@app.get("/api/health")
+async def health():
+    return {"status": "ok", "vector_db": config.vector_db.provider}
+
+
+if os.path.isdir(STATIC_DIR):
+    app.mount(
+        "/assets",
+        StaticFiles(directory=os.path.join(STATIC_DIR, "assets")),
+        name="assets",
+    )
+
+    @app.get("/{full_path:path}")
+    async def serve_spa(full_path: str):
+        file_path = os.path.join(STATIC_DIR, full_path)
+        if os.path.isfile(file_path):
+            return FileResponse(file_path)
+        return FileResponse(os.path.join(STATIC_DIR, "index.html"))

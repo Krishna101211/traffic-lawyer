@@ -68,13 +68,17 @@ class CacheConfig:
 
 @dataclass
 class VectorDBConfig:
-    provider: str = os.getenv("VECTOR_DB_PROVIDER", "chroma_local")
+    provider: str = os.getenv("VECTOR_DB_PROVIDER", "qdrant")
     chroma_host: str = os.getenv("CHROMA_HOST", "localhost")
     chroma_port: int = int(os.getenv("CHROMA_PORT", "8000"))
     pinecone_api_key: str = os.getenv("PINECONE_API_KEY", "")
     pinecone_index: str = os.getenv("PINECONE_INDEX", "lawyer-friend")
     qdrant_url: str = os.getenv("QDRANT_URL", "http://localhost:6333")
+    qdrant_api_key: str = os.getenv("QDRANT_API_KEY", "")
     qdrant_collection: str = os.getenv("QDRANT_COLLECTION", "traffic_rules")
+    qdrant_parent_collection: str = os.getenv(
+        "QDRANT_PARENT_COLLECTION", "traffic_rules_parent"
+    )
     persist_directory: str = "data/db"
     parent_store_directory: str = "data/db_parent"
 

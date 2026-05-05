@@ -1,231 +1,340 @@
 <!DOCTYPE html>
-
 <html class="dark" lang="en"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Lawyer Friend - Login / Sign Up</title>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&amp;family=DM+Sans:wght@400;500;700&amp;family=Cormorant+Garamond:ital,wght@0,400;1,400&amp;family=EB+Garamond:wght@400&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;1,400&family=EB+Garamond:ital@0;1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 <script id="tailwind-config">
-        tailwind.config = {
-          darkMode: "class",
-          theme: {
+    tailwind.config = {
+        darkMode: "class",
+        theme: {
             extend: {
-              "colors": {
-                      "on-primary-fixed": "#241a00",
-                      "on-surface": "#dde2f8",
-                      "on-secondary": "#023a00",
-                      "background": "#0d1322",
-                      "inverse-surface": "#dde2f8",
-                      "surface-container": "#191f2f",
-                      "on-surface-variant": "#cfc5b2",
-                      "surface-dim": "#0d1322",
-                      "secondary": "#72de5c",
-                      "surface-container-high": "#242a3a",
-                      "error": "#ffb4ab",
-                      "tertiary-container": "#f8942e",
-                      "secondary-container": "#078200",
-                      "primary-fixed-dim": "#e4c368",
-                      "tertiary": "#ffb97e",
-                      "on-secondary-fixed": "#012200",
-                      "on-primary-container": "#503e00",
-                      "inverse-on-surface": "#2a3040",
-                      "on-error": "#690005",
-                      "on-primary": "#3d2f00",
-                      "on-secondary-container": "#d9ffc9",
-                      "surface-tint": "#e4c368",
-                      "tertiary-fixed": "#ffdcc2",
-                      "secondary-fixed-dim": "#72de5c",
-                      "on-error-container": "#ffdad6",
-                      "error-container": "#93000a",
-                      "outline": "#98907e",
-                      "surface-bright": "#33394a",
-                      "primary-fixed": "#ffe08d",
-                      "surface-variant": "#2f3445",
-                      "surface": "#0d1322",
-                      "on-tertiary-container": "#633400",
-                      "outline-variant": "#4c4638",
-                      "on-tertiary": "#4c2700",
-                      "primary": "#e5c469",
-                      "surface-container-lowest": "#080e1d",
-                      "on-background": "#dde2f8",
-                      "on-primary-fixed-variant": "#584400",
-                      "secondary-fixed": "#8dfc75",
-                      "on-secondary-fixed-variant": "#035300",
-                      "on-tertiary-fixed-variant": "#6d3a00",
-                      "tertiary-fixed-dim": "#ffb77a",
-                      "primary-container": "#c8a951",
-                      "surface-container-highest": "#2f3445",
-                      "inverse-primary": "#745b04",
-                      "surface-container-low": "#151b2b",
-                      "on-tertiary-fixed": "#2e1500"
-              },
-              "borderRadius": {
-                      "DEFAULT": "0.25rem",
-                      "lg": "0.5rem",
-                      "xl": "0.75rem",
-                      "full": "9999px"
-              },
-              "spacing": {
-                      "gutter": "24px",
-                      "container-max": "1200px",
-                      "stack-md": "24px",
-                      "margin-mobile": "16px",
-                      "unit": "8px",
-                      "stack-lg": "48px",
-                      "margin-desktop": "40px",
-                      "stack-sm": "8px"
-              },
-              "fontFamily": {
-                      "quote": ["EB Garamond"],
-                      "body-md": ["DM Sans"],
-                      "h1": ["Cinzel"],
-                      "h2": ["Cinzel"],
-                      "body-lg": ["DM Sans"],
-                      "label-caps": ["DM Sans"],
-                      "subtitle-italic": ["Cormorant Garamond"],
-                      "hero-display": ["Cinzel"]
-              },
-              "fontSize": {
-                      "quote": ["20px", {"lineHeight": "1.5", "fontWeight": "400"}],
-                      "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
-                      "h1": ["32px", {"lineHeight": "1.3", "letterSpacing": "2px", "fontWeight": "700"}],
-                      "h2": ["24px", {"lineHeight": "1.4", "letterSpacing": "1px", "fontWeight": "700"}],
-                      "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
-                      "label-caps": ["12px", {"lineHeight": "1", "letterSpacing": "1.5px", "fontWeight": "700"}],
-                      "subtitle-italic": ["20px", {"lineHeight": "1.5", "fontWeight": "400"}],
-                      "hero-display": ["48px", {"lineHeight": "1.2", "letterSpacing": "4px", "fontWeight": "700"}]
-              }
-            },
-          },
+                "colors": {
+                    "on-primary-fixed": "#241a00",
+                    "on-surface": "#dde2f8",
+                    "on-secondary": "#023a00",
+                    "background": "#0d1322",
+                    "inverse-surface": "#dde2f8",
+                    "surface-container": "#191f2f",
+                    "on-surface-variant": "#cfc5b2",
+                    "surface-dim": "#0d1322",
+                    "secondary": "#72de5c",
+                    "surface-container-high": "#242a3a",
+                    "error": "#ffb4ab",
+                    "tertiary-container": "#f8942e",
+                    "secondary-container": "#078200",
+                    "primary-fixed-dim": "#e4c368",
+                    "tertiary": "#ffb97e",
+                    "on-secondary-fixed": "#012200",
+                    "on-primary-container": "#503e00",
+                    "inverse-on-surface": "#2a3040",
+                    "on-error": "#690005",
+                    "on-primary": "#3d2f00",
+                    "on-secondary-container": "#d9ffc9",
+                    "surface-tint": "#e4c368",
+                    "tertiary-fixed": "#ffdcc2",
+                    "secondary-fixed-dim": "#72de5c",
+                    "on-error-container": "#ffdad6",
+                    "error-container": "#93000a",
+                    "outline": "#98907e",
+                    "surface-bright": "#33394a",
+                    "primary-fixed": "#ffe08d",
+                    "surface-variant": "#2f3445",
+                    "surface": "#0d1322",
+                    "on-tertiary-container": "#633400",
+                    "outline-variant": "#4c4638",
+                    "on-tertiary": "#4c2700",
+                    "primary": "#e5c469",
+                    "surface-container-lowest": "#080e1d",
+                    "on-background": "#dde2f8",
+                    "on-primary-fixed-variant": "#584400",
+                    "secondary-fixed": "#8dfc75",
+                    "on-secondary-fixed-variant": "#035300",
+                    "on-tertiary-fixed-variant": "#6d3a00",
+                    "tertiary-fixed-dim": "#ffb77a",
+                    "primary-container": "#c8a951",
+                    "surface-container-highest": "#2f3445",
+                    "inverse-primary": "#745b04",
+                    "surface-container-low": "#151b2b",
+                    "on-tertiary-fixed": "#2e1500"
+                },
+                "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                "spacing": { "gutter": "24px", "container-max": "1200px", "stack-md": "24px", "margin-mobile": "16px", "unit": "8px", "stack-lg": "48px", "margin-desktop": "40px", "stack-sm": "8px" },
+                "fontFamily": { "quote": ["EB Garamond"], "body-md": ["DM Sans"], "h1": ["Cinzel"], "h2": ["Cinzel"], "body-lg": ["DM Sans"], "label-caps": ["DM Sans"], "subtitle-italic": ["Cormorant Garamond"], "hero-display": ["Cinzel"] },
+                "fontSize": {
+                    "quote": ["20px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                    "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "h1": ["32px", {"lineHeight": "1.3", "letterSpacing": "2px", "fontWeight": "700"}],
+                    "h2": ["24px", {"lineHeight": "1.4", "letterSpacing": "1px", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "label-caps": ["12px", {"lineHeight": "1", "letterSpacing": "1.5px", "fontWeight": "700"}],
+                    "subtitle-italic": ["20px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                    "hero-display": ["48px", {"lineHeight": "1.2", "letterSpacing": "4px", "fontWeight": "700"}]
+                }
+            }
         }
-    </script>
+    }
+</script>
 <style>
-        .material-symbols-outlined {
-            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-        }
-        .tricolor-bar {
-            height: 2px;
-            width: 100%;
-            background: linear-gradient(to right, #FF9933 33.33%, #FFFFFF 33.33%, #FFFFFF 66.66%, #138808 66.66%);
-        }
-        .glass-surface {
-            background: rgba(26, 34, 52, 0.6);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        .glass-active {
-            background: rgba(26, 34, 52, 0.8);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(200, 169, 81, 0.3);
-        }
-        .legal-bullet {
-            width: 6px;
-            height: 6px;
-            background: #C8A951;
-            transform: rotate(45deg);
-            display: inline-block;
-        }
-        .form-panel { display: none; }
-        .form-panel.active { display: block; }
-        .tab-btn.active { background: #e5c469; color: #241a00; }
-        .tab-btn:not(.active) { background: transparent; color: #94a3b8; }
-        .theme-toggle {
-            position: fixed;
-            top: 16px;
-            right: 16px;
-            z-index: 100;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: rgba(26, 34, 52, 0.8);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: #e5c469;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-        .theme-toggle:hover { border-color: rgba(200, 169, 81, 0.3); }
-        html:not(.dark) .theme-toggle { background: rgba(255,255,255,0.8); border-color: rgba(0,0,0,0.1); color: #745b04; }
-        html:not(.dark) body { background: #F5F3EE; }
-        html:not(.dark) .glass-active { background: rgba(255,255,255,0.85); border-color: rgba(200,169,81,0.25); box-shadow: 0 8px 32px rgba(0,0,0,0.08); }
-        html:not(.dark) .tricolor-bar { background: linear-gradient(to right, #FF9933 33.33%, #e5e5e5 33.33%, #e5e5e5 66.66%, #138808 66.66%); }
-        html:not(.dark) .bg-surface-container-low { background-color: #f0ede6 !important; }
-        html:not(.dark) .bg-surface-container-lowest { background-color: #fff !important; }
-        html:not(.dark) .text-on-surface-variant { color: #5a5548 !important; }
-        html:not(.dark) .text-on-surface { color: #1a1a2e !important; }
-        html:not(.dark) .text-primary { color: #9A7B2C !important; }
-        html:not(.dark) .text-slate-400 { color: #6B7280 !important; }
-        html:not(.dark) .border-white\/10 { border-color: rgba(0,0,0,0.08) !important; }
-        html:not(.dark) .border-white\/5 { border-color: rgba(0,0,0,0.05) !important; }
-        html:not(.dark) .text-white\/10 { color: rgba(0,0,0,0.1) !important; }
-        html:not(.dark) .placeholder\:text-slate-600::placeholder { color: #9CA3AF !important; }
-        html:not(.dark) .bg-primary { background-color: #9A7B2C !important; }
-        html:not(.dark) .text-on-primary-fixed { color: #fff !important; }
-        html:not(.dark) .from-\[\#0B1120\] { --tw-gradient-from: #1a1a2e !important; }
-        html:not(.dark) .to-\[\#1a2234\] { --tw-gradient-to: #2a2a3e !important; }
-        html:not(.dark) .border-primary\/30 { border-color: rgba(154,123,44,0.3) !important; }
-        html:not(.dark) .hover\:border-primary:hover { border-color: #9A7B2C !important; }
-        html:not(.dark) .text-outline { color: #98907e !important; }
-        html:not(.dark) .border-secondary\/30 { border-color: rgba(19,136,8,0.3) !important; }
-        html:not(.dark) .bg-secondary\/5 { background-color: rgba(19,136,8,0.05) !important; }
-        html:not(.dark) .text-secondary { color: #15803D !important; }
-        @media (max-width: 480px) {
-            .glass-active > div:last-child { padding: 24px !important; }
-        }
-    </style>
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    .tricolor-bar { height: 2px; width: 100%; background: linear-gradient(to right, #FF9933 33.33%, #FFFFFF 33.33%, #FFFFFF 66.66%, #138808 66.66%); }
+    .glass-active { background: rgba(26, 34, 52, 0.8); backdrop-filter: blur(20px); border: 1px solid rgba(200, 169, 81, 0.3); }
+    .form-panel { display: none; }
+    .form-panel.active { display: block; }
+    .tab-btn.active { background: #e5c469; color: #241a00; }
+    .tab-btn:not(.active) { background: transparent; color: #94a3b8; }
+    .theme-toggle { position: fixed; top: 16px; right: 16px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; background: rgba(26,34,52,0.8); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); color: #e5c469; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease; }
+    .theme-toggle:hover { border-color: rgba(200,169,81,0.3); }
+    html:not(.dark) .theme-toggle { background: rgba(255,255,255,0.8); border-color: rgba(0,0,0,0.1); color: #745b04; }
+    html:not(.dark) body { background: #F5F3EE; }
+    html:not(.dark) .glass-active { background: rgba(255,255,255,0.85); border-color: rgba(200,169,81,0.25); box-shadow: 0 8px 32px rgba(0,0,0,0.08); }
+    html:not(.dark) .tricolor-bar { background: linear-gradient(to right, #FF9933 33.33%, #e5e5e5 33.33%, #e5e5e5 66.66%, #138808 66.66%); }
+    html:not(.dark) .bg-surface-container-low { background-color: #f0ede6 !important; }
+    html:not(.dark) .bg-surface-container-lowest { background-color: #fff !important; }
+    html:not(.dark) .text-on-surface-variant { color: #5a5548 !important; }
+    html:not(.dark) .text-on-surface { color: #1a1a2e !important; }
+    html:not(.dark) .text-primary { color: #9A7B2C !important; }
+    html:not(.dark) .text-slate-400 { color: #6B7280 !important; }
+    html:not(.dark) .border-white\/10 { border-color: rgba(0,0,0,0.08) !important; }
+    html:not(.dark) .border-white\/5 { border-color: rgba(0,0,0,0.05) !important; }
+    html:not(.dark) .text-white\/10 { color: rgba(0,0,0,0.1) !important; }
+    html:not(.dark) .placeholder\:text-slate-600::placeholder { color: #9CA3AF !important; }
+    html:not(.dark) .bg-primary { background-color: #9A7B2C !important; }
+    html:not(.dark) .text-on-primary-fixed { color: #fff !important; }
+    html:not(.dark) .from-\[\#0B1120\] { --tw-gradient-from: #1a1a2e !important; }
+    html:not(.dark) .to-\[\#1a2234\] { --tw-gradient-to: #2a2a3e !important; }
+    html:not(.dark) .border-primary\/30 { border-color: rgba(154,123,44,0.3) !important; }
+    html:not(.dark) .hover\:border-primary:hover { border-color: #9A7B2C !important; }
+    html:not(.dark) .text-outline { color: #98907e !important; }
+    html:not(.dark) .border-secondary\/30 { border-color: rgba(19,136,8,0.3) !important; }
+    html:not(.dark) .bg-secondary\/5 { background-color: rgba(19,136,8,0.05) !important; }
+    html:not(.dark) .text-secondary { color: #15803D !important; }
+    .error-msg { color: #ffb4ab; font-size: 0.8rem; margin-top: 0.25rem; display: none; }
+    .error-msg.show { display: block; }
+    .success-msg { color: #72de5c; font-size: 0.85rem; margin-top: 0.5rem; display: none; }
+    .success-msg.show { display: block; }
+</style>
 </head>
 <body class="bg-background text-on-surface font-body-md min-h-screen flex items-center justify-center p-gutter">
 <button class="theme-toggle" onclick="toggleTheme()">
     <span class="material-symbols-outlined dark:hidden" style="font-size:20px">dark_mode</span>
     <span class="material-symbols-outlined hidden dark:inline" style="font-size:20px">light_mode</span>
 </button>
-<!-- Background Decoration -->
 <div class="fixed inset-0 z-0 overflow-hidden pointer-events-none">
-<div class="absolute -top-[10%] -left-[5%] w-[40%] h-[40%] bg-primary/5 rounded-full blur-[120px]"></div>
-<div class="absolute -bottom-[10%] -right-[5%] w-[40%] h-[40%] bg-primary/5 rounded-full blur-[120px]"></div>
+    <div class="absolute -top-[10%] -left-[5%] w-[40%] h-[40%] bg-primary/5 rounded-full blur-[120px]"></div>
+    <div class="absolute -bottom-[10%] -right-[5%] w-[40%] h-[40%] bg-primary/5 rounded-full blur-[120px]"></div>
 </div>
 <main class="relative z-10 w-full max-w-[480px]">
-<!-- Authentication Card Container -->
 <div class="glass-active rounded-xl shadow-2xl overflow-hidden">
-<!-- Tricolor Accent Bar -->
-<div class="tricolor-bar"></div>
-<div class="p-stack-lg flex flex-col items-center text-center">
-<!-- Large Scale Icon -->
-<div class="mb-stack-md">
-<span class="material-symbols-outlined text-[64px] text-primary" data-icon="gavel" style="font-variation-settings: 'FILL' 1;">gavel</span>
+    <div class="tricolor-bar"></div>
+    <div class="p-stack-lg flex flex-col items-center text-center">
+        <div class="mb-stack-md">
+            <span class="material-symbols-outlined text-[64px] text-primary" data-icon="gavel" style="font-variation-settings: 'FILL' 1;">gavel</span>
+        </div>
+        <h1 class="font-h1 text-h1 text-primary mb-1">LAWYER FRIEND</h1>
+        <p class="font-subtitle-italic text-subtitle-italic text-on-surface-variant mb-stack-md italic">Your AI Legal Assistant</p>
+        <div id="login-prompt-msg" class="hidden w-full mb-4 p-3 bg-primary/10 border border-primary/30 rounded-lg">
+            <p class="text-sm text-primary">You've used your 3 free questions. Login or create an account to continue.</p>
+        </div>
+        <div class="flex w-full mb-stack-lg bg-surface-container-low rounded-lg p-1">
+            <button class="tab-btn active flex-1 py-3 font-label-caps text-label-caps rounded" data-tab="login" onclick="switchTab('login')">Login</button>
+            <button class="tab-btn flex-1 py-3 font-label-caps text-label-caps rounded" data-tab="signup" onclick="switchTab('signup')">Sign Up</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="form-panel active w-full space-y-stack-md" onsubmit="handleLogin(event)">
+            <div class="text-left">
+                <label class="block font-label-caps text-label-caps text-on-surface-variant mb-2 ml-1">Username</label>
+                <div class="relative">
+                    <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline text-body-md" data-icon="person">person</span>
+                    <input id="login-username" class="w-full bg-surface-container-lowest border border-white/10 rounded-lg py-4 pl-12 pr-4 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all text-body-md placeholder:text-slate-600" placeholder="Enter your username" type="text" required/>
+                </div>
+            </div>
+            <div class="text-left">
+                <label class="block font-label-caps text-label-caps text-on-surface-variant mb-2 ml-1">Password</label>
+                <div class="relative">
+                    <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline text-body-md" data-icon="lock">lock</span>
+                    <input id="login-password" class="w-full bg-surface-container-lowest border border-white/10 rounded-lg py-4 pl-12 pr-4 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all text-body-md placeholder:text-slate-600" placeholder="Enter your password" type="password" required/>
+                </div>
+            </div>
+            <div id="login-error" class="error-msg"></div>
+            <button type="submit" class="w-full py-4 bg-primary text-on-primary-fixed font-label-caps text-label-caps rounded-lg hover:brightness-110 transition-all flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-sm">login</span> Login
+            </button>
+        </form>
+
+        <!-- Signup Form -->
+        <form id="signup-form" class="form-panel w-full space-y-stack-md" onsubmit="handleSignup(event)">
+            <div class="text-left">
+                <label class="block font-label-caps text-label-caps text-on-surface-variant mb-2 ml-1">Full Name <span class="text-primary">*</span></label>
+                <div class="relative">
+                    <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline text-body-md" data-icon="badge">badge</span>
+                    <input id="signup-name" class="w-full bg-surface-container-lowest border border-white/10 rounded-lg py-4 pl-12 pr-4 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all text-body-md placeholder:text-slate-600" placeholder="Enter your full name" type="text" required/>
+                </div>
+            </div>
+            <div class="text-left">
+                <label class="block font-label-caps text-label-caps text-on-surface-variant mb-2 ml-1">Username <span class="text-primary">*</span></label>
+                <div class="relative">
+                    <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline text-body-md" data-icon="person">person</span>
+                    <input id="signup-username" class="w-full bg-surface-container-lowest border border-white/10 rounded-lg py-4 pl-12 pr-4 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all text-body-md placeholder:text-slate-600" placeholder="Choose a username" type="text" required/>
+                </div>
+            </div>
+            <div class="text-left">
+                <label class="block font-label-caps text-label-caps text-on-surface-variant mb-2 ml-1">Phone Number <span class="text-primary">*</span></label>
+                <div class="relative">
+                    <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline text-body-md" data-icon="phone">phone</span>
+                    <input id="signup-phone" class="w-full bg-surface-container-lowest border border-white/10 rounded-lg py-4 pl-12 pr-4 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all text-body-md placeholder:text-slate-600" placeholder="Enter your phone number" type="tel" required/>
+                </div>
+            </div>
+            <div class="text-left">
+                <label class="block font-label-caps text-label-caps text-on-surface-variant mb-2 ml-1">LinkedIn Profile <span class="text-slate-500 text-xs">(optional)</span></label>
+                <div class="relative">
+                    <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline text-body-md" data-icon="link">link</span>
+                    <input id="signup-linkedin" class="w-full bg-surface-container-lowest border border-white/10 rounded-lg py-4 pl-12 pr-4 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all text-body-md placeholder:text-slate-600" placeholder="https://linkedin.com/in/yourprofile" type="url"/>
+                </div>
+            </div>
+            <div class="text-left">
+                <label class="block font-label-caps text-label-caps text-on-surface-variant mb-2 ml-1">Password <span class="text-primary">*</span></label>
+                <div class="relative">
+                    <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline text-body-md" data-icon="lock">lock</span>
+                    <input id="signup-password" class="w-full bg-surface-container-lowest border border-white/10 rounded-lg py-4 pl-12 pr-4 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all text-body-md placeholder:text-slate-600" placeholder="Create a password (min 4 chars)" type="password" required/>
+                </div>
+            </div>
+            <div class="text-left">
+                <label class="block font-label-caps text-label-caps text-on-surface-variant mb-2 ml-1">Confirm Password <span class="text-primary">*</span></label>
+                <div class="relative">
+                    <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline text-body-md" data-icon="lock">lock</span>
+                    <input id="signup-confirm" class="w-full bg-surface-container-lowest border border-white/10 rounded-lg py-4 pl-12 pr-4 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all text-body-md placeholder:text-slate-600" placeholder="Confirm your password" type="password" required/>
+                </div>
+            </div>
+            <div id="signup-error" class="error-msg"></div>
+            <div id="signup-success" class="success-msg"></div>
+            <button type="submit" class="w-full py-4 bg-primary text-on-primary-fixed font-label-caps text-label-caps rounded-lg hover:brightness-110 transition-all flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-sm">person_add</span> Create Account
+            </button>
+        </form>
+
+        <div class="mt-6 text-center">
+            <p class="text-[10px] text-slate-500 uppercase tracking-[3px]">Confidential & Encrypted</p>
+        </div>
+    </div>
 </div>
-<!-- Brand Header -->
-<h1 class="font-h1 text-h1 text-primary mb-1">LAWYER FRIEND</h1>
-<p class="font-subtitle-italic text-subtitle-italic text-on-surface-variant mb-stack-md italic">Your AI Legal Assistant</p>
-<!-- Auth Tabs -->
-<div class="flex w-full mb-stack-lg bg-surface-container-low rounded-lg p-1">
-<button class="tab-btn active flex-1 py-3 font-label-caps text-label-caps rounded" data-tab="login" onclick="switchTab('login')">
-                        Login
-                    </button>
-<button class="tab-btn flex-1 py-3 font-label-caps text-label-caps rounded" data-tab="signup" onclick="switchTab('signup')">
-                        Sign Up
-                    </button>
-</div>
-<!-- Login Form -->
-<form id="login-form" class="form-panel active w-full space-y-stack-md" onsubmit="handleLogin(event)">
-<div class="text-left">
-<label class="block font-label-caps text-label-caps text-on-surface-variant mb-2 ml-1">Username</label>
-<div class="relative">
-<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline text-body-md" data-icon="person">person</span>
-<input class="w-full bg-surface-container-lowest border border-white/10 rounded-lg py-4 pl-12 pr-4 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all text-body-md placeholder:text-slate-600" placeholder="Enter your username" type="text"/>
-</div>
-</div>
+</main>
 <script>
-function initTheme(){const s=localStorage.getItem('lf-theme');if(s==='light')document.documentElement.classList.remove('dark');else document.documentElement.classList.add('dark')}
-function toggleTheme(){const h=document.documentElement;h.classList.toggle('dark');localStorage.setItem('lf-theme',h.classList.contains('dark')?'dark':'light')}
-function switchTab(tab){document.querySelectorAll('.tab-btn').forEach(b=>{b.classList.toggle('active',b.dataset.tab===tab)});document.querySelectorAll('.form-panel').forEach(p=>{p.classList.toggle('active',p.id===tab+'-form')})}
-function handleLogin(e){e.preventDefault();window.location.href='2-chat.html'}
-function handleSignup(e){e.preventDefault();window.location.href='2-chat.html'}
+const API_BASE = 'http://localhost:8000';
+
+function initTheme() {
+    const s = localStorage.getItem('lf-theme');
+    if (s === 'light') document.documentElement.classList.remove('dark');
+    else document.documentElement.classList.add('dark');
+}
+
+function toggleTheme() {
+    const h = document.documentElement;
+    h.classList.toggle('dark');
+    localStorage.setItem('lf-theme', h.classList.contains('dark') ? 'dark' : 'light');
+}
+
+function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.querySelectorAll('.form-panel').forEach(p => p.classList.toggle('active', p.id === tab + '-form'));
+}
+
+function showLoginPrompt() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('reason') === 'limit_reached') {
+        document.getElementById('login-prompt-msg').classList.remove('hidden');
+        switchTab('login');
+    }
+}
+
+async function handleLogin(e) {
+    e.preventDefault();
+    const errEl = document.getElementById('login-error');
+    errEl.classList.remove('show');
+    const username = document.getElementById('login-username').value.trim();
+    const password = document.getElementById('login-password').value;
+    if (!username || !password) {
+        errEl.textContent = 'Please enter both username and password.';
+        errEl.classList.add('show');
+        return;
+    }
+    try {
+        const res = await fetch(API_BASE + '/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (data.success) {
+            localStorage.setItem('lf_user', JSON.stringify({
+                username: data.username,
+                full_name: data.full_name,
+                is_admin: data.is_admin || false
+            }));
+            localStorage.setItem('lf_logged_in_questions', '0');
+            window.location.href = '2-chat.html';
+        } else {
+            errEl.textContent = data.error || 'Login failed.';
+            errEl.classList.add('show');
+        }
+    } catch (err) {
+        errEl.textContent = 'Server error. Please try again.';
+        errEl.classList.add('show');
+    }
+}
+
+async function handleSignup(e) {
+    e.preventDefault();
+    const errEl = document.getElementById('signup-error');
+    const succEl = document.getElementById('signup-success');
+    errEl.classList.remove('show');
+    succEl.classList.remove('show');
+    const full_name = document.getElementById('signup-name').value.trim();
+    const username = document.getElementById('signup-username').value.trim();
+    const phone_number = document.getElementById('signup-phone').value.trim();
+    const linkedin_profile = document.getElementById('signup-linkedin').value.trim();
+    const password = document.getElementById('signup-password').value;
+    const confirm_password = document.getElementById('signup-confirm').value;
+    if (!full_name || !username || !phone_number || !password) {
+        errEl.textContent = 'Please fill in all required fields.';
+        errEl.classList.add('show');
+        return;
+    }
+    if (password.length < 4) {
+        errEl.textContent = 'Password must be at least 4 characters.';
+        errEl.classList.add('show');
+        return;
+    }
+    if (password !== confirm_password) {
+        errEl.textContent = 'Passwords do not match.';
+        errEl.classList.add('show');
+        return;
+    }
+    try {
+        const res = await fetch(API_BASE + '/api/auth/signup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password, full_name, phone_number, linkedin_profile })
+        });
+        const data = await res.json();
+        if (data.success) {
+            succEl.textContent = 'Account created successfully! Please login.';
+            succEl.classList.add('show');
+            setTimeout(() => switchTab('login'), 1500);
+        } else {
+            errEl.textContent = data.detail || 'Signup failed.';
+            errEl.classList.add('show');
+        }
+    } catch (err) {
+        errEl.textContent = 'Server error. Please try again.';
+        errEl.classList.add('show');
+    }
+}
+
 initTheme();
+showLoginPrompt();
 </script>
 </body></html>

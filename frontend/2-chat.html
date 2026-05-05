@@ -332,8 +332,8 @@ html:not(.dark) .via-background\/95 { --tw-gradient-via: rgba(245,243,238,0.95) 
 <button class="p-3 text-slate-400 hover:text-[#C8A951] transition-colors">
 <span class="material-symbols-outlined">attach_file</span>
 </button>
-<input id="chat-input" class="flex-1 bg-transparent border-none focus:ring-0 text-on-surface placeholder-slate-500 py-4 px-2 font-body-lg" placeholder="💬 Type your question here..." type="text" onkeydown="if(event.key==='Enter')sendMessage()"/>
-<button onclick="sendMessage()" class="bg-[#C8A951] text-[#0B1120] p-4 rounded-xl flex items-center justify-center hover:shadow-[0_0_20px_rgba(200,169,81,0.4)] transition-all active:scale-95">
+        <input id="chat-input" class="flex-1 bg-transparent border-none focus:ring-0 text-on-surface placeholder-slate-500 py-4 px-2 font-body-lg" placeholder="💬 Type your question here..." type="text" onkeydown="if(event.key==='Enter')sendMessage()"/>
+        <button id="chat-send-btn" onclick="sendMessage()" class="bg-[#C8A951] text-[#0B1120] p-4 rounded-xl flex items-center justify-center hover:shadow-[0_0_20px_rgba(200,169,81,0.4)] transition-all active:scale-95">
 <span class="material-symbols-outlined font-bold">send</span>
 </button>
 </div>
@@ -350,17 +350,94 @@ html:not(.dark) .via-background\/95 { --tw-gradient-via: rgba(245,243,238,0.95) 
 <div class="fixed top-20 right-10 w-64 h-64 bg-[#C8A951] opacity-[0.03] blur-[100px] pointer-events-none rounded-full"></div>
 <div class="fixed bottom-10 left-80 w-96 h-96 bg-primary opacity-[0.02] blur-[120px] pointer-events-none rounded-full"></div>
 <script>
-let questionCount=1,totalTokens=434;
+const API_BASE = 'http://localhost:8000';
+const LOGGED_IN_FREE_QUESTIONS = 3;
+let questionCount = parseInt(localStorage.getItem('lf_logged_in_questions') || '0');
+let totalTokens = 434;
+let currentUser = null;
+let isAdmin = false;
+
+function getUser() {
+    try {
+        return JSON.parse(localStorage.getItem('lf_user'));
+    } catch(e) { return null; }
+}
+
+function initApp() {
+    currentUser = getUser();
+    if (!currentUser) {
+        window.location.href = '1-login.html';
+        return;
+    }
+    isAdmin = currentUser.is_admin || false;
+    updateUI();
+    updateStats();
+    updateQuestionLimit();
+}
+
+function updateUI() {
+    const userBadge = document.querySelector('.rounded-full .text-xs');
+    if (userBadge && currentUser) {
+        userBadge.textContent = currentUser.full_name || currentUser.username;
+    }
+    if (isAdmin) {
+        const counterEl = document.querySelector('.text-slate-500.uppercase.tracking-widest');
+        if (counterEl) counterEl.textContent = 'Unlimited Access';
+    }
+}
+
+function updateQuestionLimit() {
+    const counterEl = document.querySelector('.text-slate-500.uppercase.tracking-widest');
+    if (!counterEl) return;
+    if (isAdmin) {
+        counterEl.textContent = 'Unlimited Access';
+        return;
+    }
+    const remaining = LOGGED_IN_FREE_QUESTIONS - questionCount;
+    counterEl.textContent = remaining > 0 ? remaining + ' / ' + LOGGED_IN_FREE_QUESTIONS + ' Questions Left' : 'Limit Reached';
+}
+
 function initTheme(){const s=localStorage.getItem('lf-theme');if(s==='light')document.documentElement.classList.remove('dark');else document.documentElement.classList.add('dark')}
 function toggleTheme(){const h=document.documentElement;h.classList.toggle('dark');localStorage.setItem('lf-theme',h.classList.contains('dark')?'dark':'light')}
 function toggleSidebar(){const s=document.getElementById('sidebar'),b=document.getElementById('sidebar-backdrop');s.classList.toggle('-translate-x-full');b.classList.toggle('hidden')}
 function switchPage(p){document.querySelectorAll('.page-content').forEach(el=>el.classList.add('hidden'));document.getElementById('page-'+p).classList.remove('hidden');document.querySelectorAll('[data-page]').forEach(n=>{n.classList.toggle('bg-[#C8A951]/10',n.dataset.page===p);n.classList.toggle('text-[#C8A951]',n.dataset.page===p);n.classList.toggle('border-r-2',n.dataset.page===p);n.classList.toggle('border-[#C8A951]',n.dataset.page===p);if(n.dataset.page!==p){n.classList.remove('bg-[#C8A951]/10','text-[#C8A951]','border-r-2','border-[#C8A951]')}});
 const ci=document.querySelector('.chat-input-area');if(ci)ci.style.display=p==='chat'?'block':'none'}
-function sendMessage(){const i=document.getElementById('chat-input');const t=i.value.trim();if(!t)return;i.value='';questionCount++;totalTokens+=Math.floor(Math.random()*300)+200;updateStats();const c=document.getElementById('chat-messages');const now=new Date();const ts=now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true});const um=document.createElement('div');um.className='flex justify-end';um.innerHTML='<div class="max-w-[70%] glass-surface p-6 rounded-2xl rounded-tr-none border-white/5"><p class="text-body-lg text-on-surface">'+escapeHtml(t)+'</p><p class="text-[10px] text-slate-500 mt-2 text-right uppercase tracking-widest">'+ts+'</p></div>';c.appendChild(um);const ti=document.getElementById('typing-indicator');ti.classList.remove('hidden');c.scrollTop=c.scrollHeight;setTimeout(()=>{ti.classList.add('hidden');const am=document.createElement('div');am.className='flex justify-start';const tin=Math.floor(Math.random()*200)+100,tout=Math.floor(Math.random()*300)+150;am.innerHTML='<div class="max-w-[85%] glass-active p-8 rounded-2xl rounded-tl-none relative overflow-hidden"><div class="absolute top-0 left-0 w-full tricolor-bar"></div><div class="flex items-center gap-3 mb-6"><span class="material-symbols-outlined text-[#C8A951]" style="font-variation-settings:\'FILL\' 1;">gavel</span><span class="font-h2 text-sm text-[#C8A951] uppercase tracking-widest">Legal Counsel Analysis</span></div><div class="space-y-4 text-body-lg leading-relaxed"><p>Thank you for your question. Here is the legal analysis:</p><div class="p-5 bg-white/5 rounded-xl border-l-4 border-[#C8A951]"><p><span class="text-[#C8A951] font-bold">Key Finding:</span> '+escapeHtml(t)+'</p></div><p>For more detailed guidance, please consult the relevant sections of the Motor Vehicles Act.</p></div><div class="mt-8 pt-6 border-t border-white/10"><h4 class="text-xs font-label-caps text-slate-400 mb-4 uppercase">Citations & References</h4><ul class="space-y-2"><li class="flex items-center text-sm text-slate-300"><span class="legal-diamond"></span><span class="text-[#C8A951] font-bold mr-2">[1]</span> Motor Vehicles Act, 1988</li></ul></div><div class="mt-6 flex justify-between items-center"><p class="text-[10px] text-slate-500 uppercase tracking-wider">Tokens: '+tin+' in + '+tout+' out = '+(tin+tout)+' total</p><div class="flex gap-4"><button class="text-slate-500 hover:text-[#C8A951] transition-colors" onclick="copyResponse(this)"><span class="material-symbols-outlined text-sm">content_copy</span></button><button class="text-slate-500 hover:text-[#C8A951] transition-colors" onclick="toggleThumb(this)"><span class="material-symbols-outlined text-sm">thumb_up</span></button><button class="text-slate-500 hover:text-[#C8A951] transition-colors"><span class="material-symbols-outlined text-sm">share</span></button></div></div></div>';c.appendChild(am);c.scrollTop=c.scrollHeight},1500+Math.random()*1000)}
+
+function checkLimit() {
+    if (isAdmin) return true;
+    return questionCount < LOGGED_IN_FREE_QUESTIONS;
+}
+
+function sendMessage(){
+    if (!checkLimit()) {
+        showLimitMessage();
+        return;
+    }
+    const i=document.getElementById('chat-input');const t=i.value.trim();if(!t)return;i.value='';
+    questionCount++;
+    localStorage.setItem('lf_logged_in_questions', String(questionCount));
+    totalTokens+=Math.floor(Math.random()*300)+200;
+    updateStats();
+    updateQuestionLimit();
+    const c=document.getElementById('chat-messages');const now=new Date();const ts=now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true});const um=document.createElement('div');um.className='flex justify-end';um.innerHTML='<div class="max-w-[70%] glass-surface p-6 rounded-2xl rounded-tr-none border-white/5"><p class="text-body-lg text-on-surface">'+escapeHtml(t)+'</p><p class="text-[10px] text-slate-500 mt-2 text-right uppercase tracking-widest">'+ts+'</p></div>';c.appendChild(um);const ti=document.getElementById('typing-indicator');ti.classList.remove('hidden');c.scrollTop=c.scrollHeight;setTimeout(()=>{ti.classList.add('hidden');const am=document.createElement('div');am.className='flex justify-start';const tin=Math.floor(Math.random()*200)+100,tout=Math.floor(Math.random()*300)+150;am.innerHTML='<div class="max-w-[85%] glass-active p-8 rounded-2xl rounded-tl-none relative overflow-hidden"><div class="absolute top-0 left-0 w-full tricolor-bar"></div><div class="flex items-center gap-3 mb-6"><span class="material-symbols-outlined text-[#C8A951]" style="font-variation-settings:\'FILL\' 1;">gavel</span><span class="font-h2 text-sm text-[#C8A951] uppercase tracking-widest">Legal Counsel Analysis</span></div><div class="space-y-4 text-body-lg leading-relaxed"><p>Thank you for your question. Here is the legal analysis:</p><div class="p-5 bg-white/5 rounded-xl border-l-4 border-[#C8A951]"><p><span class="text-[#C8A951] font-bold">Key Finding:</span> '+escapeHtml(t)+'</p></div><p>For more detailed guidance, please consult the relevant sections of the Motor Vehicles Act.</p></div><div class="mt-8 pt-6 border-t border-white/10"><h4 class="text-xs font-label-caps text-slate-400 mb-4 uppercase">Citations & References</h4><ul class="space-y-2"><li class="flex items-center text-sm text-slate-300"><span class="legal-diamond"></span><span class="text-[#C8A951] font-bold mr-2">[1]</span> Motor Vehicles Act, 1988</li><li class="flex items-center text-sm text-slate-300"><span class="legal-diamond"></span><span class="text-[#C8A951] font-bold mr-2">[2]</span> Amendment Act, 2019</li></ul></div><div class="mt-6 flex justify-between items-center"><p class="text-[10px] text-slate-500 uppercase tracking-tighter">Tokens: '+tin+' in + '+tout+' out = '+(tin+tout)+' total</p><div class="flex gap-4"><button class="text-slate-500 hover:text-[#C8A951] transition-colors" onclick="copyResponse(this)"><span class="material-symbols-outlined text-sm">content_copy</span></button><button class="text-slate-500 hover:text-[#C8A951] transition-colors" onclick="toggleThumb(this)"><span class="material-symbols-outlined text-sm">thumb_up</span></button><button class="text-slate-500 hover:text-[#C8A951] transition-colors"><span class="material-symbols-outlined text-sm">share</span></button></div></div></div>';c.appendChild(am);c.scrollTop=c.scrollHeight;if(!checkLimit()){showLimitMessage()}},1500)}
+
+function showLimitMessage() {
+    const ci = document.querySelector('.chat-input-area');
+    if (ci) ci.style.display = 'none';
+    const existing = document.getElementById('limit-msg');
+    if (existing) return;
+    const msg = document.createElement('div');
+    msg.id = 'limit-msg';
+    msg.className = 'fixed bottom-0 left-0 md:left-72 right-0 p-8 bg-gradient-to-t from-background via-background/95 to-transparent z-30';
+    msg.innerHTML = '<div class="max-w-4xl mx-auto glass-active p-6 rounded-2xl text-center"><p class="text-primary font-label-caps text-sm mb-2">Daily Question Limit Reached</p><p class="text-on-surface-variant text-sm">You have used all ' + LOGGED_IN_FREE_QUESTIONS + ' questions for today. Please try again tomorrow.</p></div>';
+    document.body.appendChild(msg);
+}
+
 function escapeHtml(t){const d=document.createElement('div');d.textContent=t;return d.innerHTML}
 function copyResponse(btn){const m=btn.closest('.glass-active');const t=m.querySelector('.space-y-4')?.textContent||'';navigator.clipboard.writeText(t.trim()).then(()=>{btn.querySelector('.material-symbols-outlined').textContent='check';btn.style.color='#C8A951';setTimeout(()=>{btn.querySelector('.material-symbols-outlined').textContent='content_copy';btn.style.color=''},2000)})}
 function toggleThumb(btn){const i=btn.querySelector('.material-symbols-outlined');const f=i.style.fontVariationSettings.includes("'FILL' 1");i.style.fontVariationSettings=f?"'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24":"'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24";btn.style.color=f?'':'#C8A951'}
 function updateStats(){document.getElementById('stat-questions').textContent=questionCount;document.getElementById('stat-tokens').textContent=totalTokens.toLocaleString()}
 initTheme();
+initApp();
 </script>
 </body></html>

@@ -392,21 +392,32 @@
 </a>
 </div>
 </div>
+<!-- Guest Question Limit Banner -->
+<div id="limit-banner" class="hidden fixed bottom-0 left-0 md:left-72 right-0 p-6 bg-gradient-to-t from-background via-background/95 to-transparent z-30">
+    <div class="max-w-4xl mx-auto glass-panel p-6 rounded-2xl border-white/20 text-center">
+        <p class="text-primary font-label-caps text-sm mb-3">You've used your 3 free questions</p>
+        <p class="text-on-surface-variant text-sm mb-4">Login or create an account to continue asking questions.</p>
+        <div class="flex gap-3 justify-center">
+            <a href="1-login.html?reason=limit_reached" class="px-6 py-3 bg-primary text-on-primary-fixed font-label-caps rounded-lg hover:brightness-110 transition-all">Login / Sign Up</a>
+        </div>
+    </div>
+</div>
 <!-- Chat Input Area (Fixed Bottom) -->
-<div class="fixed bottom-0 left-0 md:left-72 right-0 p-6 bg-gradient-to-t from-background via-background/90 to-transparent">
-<div class="max-w-4xl mx-auto relative group">
-<div class="absolute inset-0 bg-[#C8A951]/20 blur-xl group-focus-within:bg-[#C8A951]/40 transition-all duration-500 -z-10"></div>
-<div class="relative flex items-center glass-panel rounded-2xl border-white/20 p-2 shadow-2xl">
-<span class="material-symbols-outlined px-4 text-slate-400 group-focus-within:text-[#C8A951]" data-icon="chat">chat</span>
-<input id="hero-input" class="w-full bg-transparent border-none text-on-surface placeholder:text-slate-500 focus:ring-0 py-4 text-lg" placeholder="💬 Type your question here..." type="text" onkeydown="if(event.key==='Enter'&&this.value.trim())window.location.href='2-chat.html'"/>
-<button class="bg-[#C8A951] text-[#0B1120] p-4 rounded-xl flex items-center justify-center hover:scale-105 active:scale-95 transition-all" onclick="const i=document.getElementById('hero-input');if(i.value.trim())window.location.href='2-chat.html'">
-<span class="material-symbols-outlined" data-icon="send" data-weight="fill">send</span>
-</button>
-</div>
-<div class="mt-3 text-center">
-<p class="text-[10px] text-slate-500 uppercase tracking-[3px]">Confidential &amp; Encrypted AI Legal Assistant</p>
-</div>
-</div>
+<div id="chat-input-area" class="fixed bottom-0 left-0 md:left-72 right-0 p-6 bg-gradient-to-t from-background via-background/90 to-transparent">
+    <div class="max-w-4xl mx-auto relative group">
+        <div class="absolute inset-0 bg-[#C8A951]/20 blur-xl group-focus-within:bg-[#C8A951]/40 transition-all duration-500 -z-10"></div>
+        <div class="relative flex items-center glass-panel rounded-2xl border-white/20 p-2 shadow-2xl">
+            <span class="material-symbols-outlined px-4 text-slate-400 group-focus-within:text-[#C8A951]" data-icon="chat">chat</span>
+            <input id="hero-input" class="w-full bg-transparent border-none text-on-surface placeholder:text-slate-500 focus:ring-0 py-4 text-lg" placeholder="💬 Type your question here..." type="text" onkeydown="if(event.key==='Enter')handleGuestQuestion()"/>
+            <button id="hero-send-btn" class="bg-[#C8A951] text-[#0B1120] p-4 rounded-xl flex items-center justify-center hover:scale-105 active:scale-95 transition-all" onclick="handleGuestQuestion()">
+                <span class="material-symbols-outlined" data-icon="send" data-weight="fill">send</span>
+            </button>
+        </div>
+        <div class="mt-3 flex justify-between items-center">
+            <p class="text-[10px] text-slate-500 uppercase tracking-[3px]">Confidential & Encrypted AI Legal Assistant</p>
+            <p id="guest-counter" class="text-[10px] text-primary font-label-caps tracking-wider"></p>
+        </div>
+    </div>
 </div>
 </main>
 <!-- Visual Accents (Hero Images) -->
@@ -414,9 +425,59 @@
 <img class="w-full h-full object-contain mix-blend-screen" data-alt="A macro cinematic shot of a bronze Lady Justice statue in a dark, atmospheric legal chamber. The lighting is dramatic, with warm gold highlights catching the edges of the scales and sword, while deep shadows of midnight blue dominate the background. Dust particles dance in a soft golden sunbeam, creating an aura of timeless wisdom and authority. The overall style is high-end, sophisticated, and deeply rooted in classical law." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCXPIOx1GHVxQEISDRWyj4M4yw3IkKs2Xpxs6bMEUdUxGFh2OtkBOHI0oi9dNLJRVfID2lVWIRClkjFNDz72k0mcozZEd0l600_MLHqOVf-OcyQOxsWiXwv1-GgpcWBIgAvkrJZeHPvIBRNi7FLXjcuOaw3Jgrbl9MXaaMv40luy_H7-1DTcxv8ZP_gDZTyRVzPQPr0HuV5P0C9snGW5SArpg40KAV76kdc8OyOXXFeefcn-Adcw-1-x4BDdRqupe92jQneIux9rAb7"/>
 </div>
 <script>
+const GUEST_FREE_QUESTIONS = 3;
+const API_BASE = 'http://localhost:8000';
+
 function initTheme(){const s=localStorage.getItem('lf-theme');if(s==='light')document.documentElement.classList.remove('dark');else document.documentElement.classList.add('dark')}
 function toggleTheme(){const h=document.documentElement;h.classList.toggle('dark');localStorage.setItem('lf-theme',h.classList.contains('dark')?'dark':'light')}
 function toggleSidebar(){const s=document.getElementById('sidebar'),b=document.getElementById('sidebar-backdrop');s.classList.toggle('-translate-x-full');b.classList.toggle('hidden')}
+
+function getGuestCount() {
+    return parseInt(localStorage.getItem('lf_guest_questions') || '0');
+}
+
+function updateGuestCounter() {
+    const count = getGuestCount();
+    const remaining = GUEST_FREE_QUESTIONS - count;
+    const counterEl = document.getElementById('guest-counter');
+    const inputArea = document.getElementById('chat-input-area');
+    const limitBanner = document.getElementById('limit-banner');
+    if (counterEl) {
+        counterEl.textContent = remaining > 0 ? remaining + ' free questions remaining' : '';
+    }
+    if (remaining <= 0) {
+        if (inputArea) inputArea.style.display = 'none';
+        if (limitBanner) limitBanner.classList.remove('hidden');
+    } else {
+        if (inputArea) inputArea.style.display = 'block';
+        if (limitBanner) limitBanner.classList.add('hidden');
+    }
+}
+
+async function handleGuestQuestion() {
+    const input = document.getElementById('hero-input');
+    const text = input.value.trim();
+    if (!text) return;
+    const count = getGuestCount();
+    if (count >= GUEST_FREE_QUESTIONS) {
+        window.location.href = '1-login.html?reason=limit_reached';
+        return;
+    }
+    input.value = '';
+    localStorage.setItem('lf_guest_questions', String(count + 1));
+    updateGuestCounter();
+    window.location.href = '2-chat.html';
+}
+
+function checkExistingSession() {
+    const user = localStorage.getItem('lf_user');
+    if (user) {
+        window.location.href = '2-chat.html';
+    }
+}
+
 initTheme();
+checkExistingSession();
+updateGuestCounter();
 </script>
 </body></html>

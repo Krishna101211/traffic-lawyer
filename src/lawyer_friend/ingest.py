@@ -1,11 +1,10 @@
 import os
 import re
-from typing import List, Dict, Tuple
+from typing import List, Dict, Tuple, Optional
 from dotenv import load_dotenv
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_huggingface import HuggingFaceEmbeddings
-from langchain_chroma import Chroma
 from langchain_core.documents import Document
 from .config import config
 from .utils import logger, Timer
@@ -212,15 +211,185 @@ def _create_parent_child_chunks(
     return parent_docs, child_docs, parent_map
 
 
-def ingest_data():
-    resource_path = config.resources_directory
-    persist_directory = config.vector_db.persist_directory
+def _get_qdrant_client():
+    from qdrant_client import QdrantClient
+    from qdrant_client.models import Distance, VectorParams
 
-    logger.info("Starting ingestion pipeline")
-    embeddings = HuggingFaceEmbeddings(
+    qdrant_config = config.vector_db
+    client_kwargs = {"url": qdrant_config.qdrant_url}
+    if qdrant_config.qdrant_api_key:
+        client_kwargs["api_key"] = qdrant_config.qdrant_api_key
+
+    client = QdrantClient(**client_kwargs)
+    return client
+
+
+def _get_embeddings():
+    return HuggingFaceEmbeddings(
         model_name=config.embedding.model_name,
         encode_kwargs=config.embedding.encode_kwargs,
     )
+
+
+def _ingest_qdrant(
+    parent_docs: List[Document],
+    child_docs: List[Document],
+) -> Tuple[int, int]:
+    from qdrant_client import QdrantClient
+    from qdrant_client.models import Distance, VectorParams, PointStruct
+    import uuid
+
+    client = _get_qdrant_client()
+    embeddings = _get_embeddings()
+    qdrant_config = config.vector_db
+
+    child_collection = qdrant_config.qdrant_collection
+    parent_collection = qdrant_config.qdrant_parent_collection
+
+    sample_embedding = embeddings.embed_query("test")
+    vector_size = len(sample_embedding)
+
+    existing_collections = [c.name for c in client.get_collections().collections]
+
+    if child_collection not in existing_collections:
+        client.create_collection(
+            collection_name=child_collection,
+            vectors_config=VectorParams(size=vector_size, distance=Distance.COSINE),
+        )
+        logger.info(f"Created Qdrant collection: {child_collection}")
+
+    if parent_collection not in existing_collections:
+        client.create_collection(
+            collection_name=parent_collection,
+            vectors_config=VectorParams(size=vector_size, distance=Distance.COSINE),
+        )
+        logger.info(f"Created Qdrant collection: {parent_collection}")
+
+    batch_size = 50
+
+    for i in range(0, len(child_docs), batch_size):
+        batch = child_docs[i : i + batch_size]
+        batch_num = i // batch_size + 1
+        total_batches = (len(child_docs) + batch_size - 1) // batch_size
+
+        texts = [doc.page_content for doc in batch]
+        vectors = embeddings.embed_documents(texts)
+
+        points = []
+        for j, (doc, vec) in enumerate(zip(batch, vectors)):
+            metadata = dict(doc.metadata)
+            metadata["page_content"] = doc.page_content
+            points.append(
+                PointStruct(
+                    id=str(uuid.uuid4()),
+                    vector=vec,
+                    payload=metadata,
+                )
+            )
+
+        client.upsert(collection_name=child_collection, points=points)
+        logger.info(
+            f"Child batch {batch_num}/{total_batches} ({len(batch)} chunks) ingested to Qdrant"
+        )
+
+    for i in range(0, len(parent_docs), batch_size):
+        batch = parent_docs[i : i + batch_size]
+        batch_num = i // batch_size + 1
+        total_batches = (len(parent_docs) + batch_size - 1) // batch_size
+
+        texts = [doc.page_content for doc in batch]
+        vectors = embeddings.embed_documents(texts)
+
+        points = []
+        for j, (doc, vec) in enumerate(zip(batch, vectors)):
+            metadata = dict(doc.metadata)
+            metadata["page_content"] = doc.page_content
+            points.append(
+                PointStruct(
+                    id=str(uuid.uuid4()),
+                    vector=vec,
+                    payload=metadata,
+                )
+            )
+
+        client.upsert(collection_name=parent_collection, points=points)
+        logger.info(
+            f"Parent batch {batch_num}/{total_batches} ({len(batch)} chunks) ingested to Qdrant"
+        )
+
+    logger.info(
+        f"Qdrant ingestion complete. Child: '{child_collection}', Parent: '{parent_collection}'"
+    )
+    return len(child_docs), len(parent_docs)
+
+
+def _ingest_chroma(
+    parent_docs: List[Document],
+    child_docs: List[Document],
+) -> Tuple[int, int]:
+    from langchain_chroma import Chroma
+
+    persist_directory = config.vector_db.persist_directory
+    parent_persist = config.vector_db.parent_store_directory
+    embeddings = _get_embeddings()
+
+    child_vectorstore = Chroma(
+        embedding_function=embeddings,
+        persist_directory=persist_directory,
+    )
+
+    batch_size = 50
+    for i in range(0, len(child_docs), batch_size):
+        batch = child_docs[i : i + batch_size]
+        batch_num = i // batch_size + 1
+        total_batches = (len(child_docs) + batch_size - 1) // batch_size
+        logger.info(f"Child batch {batch_num}/{total_batches} ({len(batch)} chunks)")
+        child_vectorstore.add_documents(batch)
+
+    parent_vectorstore = Chroma(
+        embedding_function=embeddings,
+        persist_directory=parent_persist,
+    )
+
+    for i in range(0, len(parent_docs), batch_size):
+        batch = parent_docs[i : i + batch_size]
+        batch_num = i // batch_size + 1
+        total_batches = (len(parent_docs) + batch_size - 1) // batch_size
+        logger.info(f"Parent batch {batch_num}/{total_batches} ({len(batch)} chunks)")
+        parent_vectorstore.add_documents(batch)
+
+    logger.info(
+        f"Chroma ingestion complete. Child DB: '{persist_directory}', Parent DB: '{parent_persist}'"
+    )
+    return len(child_docs), len(parent_docs)
+
+
+def is_qdrant_ready() -> bool:
+    if config.vector_db.provider != "qdrant":
+        return False
+    try:
+        client = _get_qdrant_client()
+        collections = [c.name for c in client.get_collections().collections]
+        return config.vector_db.qdrant_collection in collections
+    except Exception as e:
+        logger.warning(f"Qdrant not available: {e}")
+        return False
+
+
+def is_data_ingested() -> bool:
+    if config.vector_db.provider == "qdrant":
+        return is_qdrant_ready()
+    else:
+        persist_dir = config.vector_db.persist_directory
+        return os.path.exists(persist_dir) and os.listdir(persist_dir)
+    return False
+
+
+def ingest_data():
+    resource_path = config.resources_directory
+
+    logger.info("Starting ingestion pipeline")
+    embeddings = _get_embeddings()
 
     documents = []
     for file in sorted(os.listdir(resource_path)):
@@ -240,42 +409,10 @@ def ingest_data():
     if config.retriever.enable_parent_child:
         parent_docs, child_docs, parent_map = _create_parent_child_chunks(documents)
 
-        logger.info("Storing child chunks in vector DB (for retrieval)")
-        child_vectorstore = Chroma(
-            embedding_function=embeddings,
-            persist_directory=persist_directory,
-        )
-
-        batch_size = 50
-        for i in range(0, len(child_docs), batch_size):
-            batch = child_docs[i : i + batch_size]
-            batch_num = i // batch_size + 1
-            total_batches = (len(child_docs) + batch_size - 1) // batch_size
-            logger.info(
-                f"Child batch {batch_num}/{total_batches} ({len(batch)} chunks)"
-            )
-            child_vectorstore.add_documents(batch)
-
-        logger.info("Storing parent chunks in parent vector DB (for context)")
-        parent_persist = config.vector_db.parent_store_directory
-        parent_vectorstore = Chroma(
-            embedding_function=embeddings,
-            persist_directory=parent_persist,
-        )
-
-        for i in range(0, len(parent_docs), batch_size):
-            batch = parent_docs[i : i + batch_size]
-            batch_num = i // batch_size + 1
-            total_batches = (len(parent_docs) + batch_size - 1) // batch_size
-            logger.info(
-                f"Parent batch {batch_num}/{total_batches} ({len(batch)} chunks)"
-            )
-            parent_vectorstore.add_documents(batch)
-
-        logger.info(
-            f"Ingestion complete. Child DB: '{persist_directory}', Parent DB: '{parent_persist}'"
-        )
-        return len(child_docs), len(parent_docs)
+        if config.vector_db.provider == "qdrant":
+            return _ingest_qdrant(parent_docs, child_docs)
+        else:
+            return _ingest_chroma(parent_docs, child_docs)
     else:
         text_splitter = RecursiveCharacterTextSplitter(
             chunk_size=config.retriever.parent_chunk_size,
@@ -286,24 +423,29 @@ def ingest_data():
         all_splits = text_splitter.split_documents(documents)
         logger.info(f"Total chunks created: {len(all_splits)}")
 
-        logger.info("Initializing vector store")
-        vectorstore = Chroma(
-            embedding_function=embeddings,
-            persist_directory=persist_directory,
-        )
+        if config.vector_db.provider == "qdrant":
+            return _ingest_qdrant(all_splits, [])
+        else:
+            from langchain_chroma import Chroma
 
-        batch_size = 50
-        for i in range(0, len(all_splits), batch_size):
-            batch = all_splits[i : i + batch_size]
-            batch_num = i // batch_size + 1
-            total_batches = (len(all_splits) + batch_size - 1) // batch_size
-            logger.info(
-                f"Ingesting batch {batch_num}/{total_batches} ({len(batch)} chunks)"
+            persist_directory = config.vector_db.persist_directory
+            vectorstore = Chroma(
+                embedding_function=embeddings,
+                persist_directory=persist_directory,
             )
-            vectorstore.add_documents(batch)
 
-        logger.info(f"Ingestion complete. Database saved to '{persist_directory}'")
-        return len(all_splits), 0
+            batch_size = 50
+            for i in range(0, len(all_splits), batch_size):
+                batch = all_splits[i : i + batch_size]
+                batch_num = i // batch_size + 1
+                total_batches = (len(all_splits) + batch_size - 1) // batch_size
+                logger.info(
+                    f"Ingesting batch {batch_num}/{total_batches} ({len(batch)} chunks)"
+                )
+                vectorstore.add_documents(batch)
+
+            logger.info(f"Ingestion complete. Database saved to '{persist_directory}'")
+            return len(all_splits), 0
 
 
 if __name__ == "__main__":

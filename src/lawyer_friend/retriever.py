@@ -1,6 +1,5 @@
 from typing import List, Dict, Optional, Tuple
 from langchain_core.documents import Document
-from langchain_chroma import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
 from .config import config
 from .utils import logger, Timer
@@ -10,6 +9,7 @@ _vectorstore = None
 _parent_vectorstore = None
 _bm25_index = None
 _bm25_corpus: List[Document] = []
+_qdrant_client = None
 
 
 def _get_embeddings():
@@ -22,9 +22,24 @@ def _get_embeddings():
     return _embeddings
 
 
-def _get_vectorstore() -> Chroma:
+def _get_qdrant_client():
+    global _qdrant_client
+    if _qdrant_client is None:
+        from qdrant_client import QdrantClient
+
+        qdrant_config = config.vector_db
+        client_kwargs = {"url": qdrant_config.qdrant_url}
+        if qdrant_config.qdrant_api_key:
+            client_kwargs["api_key"] = qdrant_config.qdrant_api_key
+        _qdrant_client = QdrantClient(**client_kwargs)
+    return _qdrant_client
+
+
+def _get_vectorstore():
     global _vectorstore
     if _vectorstore is None:
+        from langchain_chroma import Chroma
+
         _vectorstore = Chroma(
             persist_directory=config.vector_db.persist_directory,
             embedding_function=_get_embeddings(),
@@ -32,12 +47,18 @@ def _get_vectorstore() -> Chroma:
     return _vectorstore
 
 
-def _get_parent_vectorstore() -> Optional[Chroma]:
+def _get_parent_vectorstore() -> Optional[object]:
     global _parent_vectorstore
     if not config.retriever.enable_parent_child:
         return None
+
+    if config.vector_db.provider == "qdrant":
+        return "qdrant"
+
     if _parent_vectorstore is None:
         try:
+            from langchain_chroma import Chroma
+
             _parent_vectorstore = Chroma(
                 persist_directory=config.vector_db.parent_store_directory,
                 embedding_function=_get_embeddings(),
@@ -61,22 +82,46 @@ def _build_bm25_from_db():
         from rank_bm25 import BM25Okapi
         import re
 
-        vectorstore = _get_vectorstore()
-        collection = vectorstore._collection
-        result = collection.get(include=["documents", "metadatas"])
+        if config.vector_db.provider == "qdrant":
+            client = _get_qdrant_client()
+            collection_name = config.vector_db.qdrant_collection
+            results = client.scroll(
+                collection_name=collection_name,
+                limit=10000,
+                with_payload=True,
+                with_vectors=False,
+            )
+            records = results[0]
+            _bm25_corpus = []
+            for record in records:
+                payload = record.payload or {}
+                page_content = payload.pop("page_content", "")
+                if page_content:
+                    _bm25_corpus.append(
+                        Document(page_content=page_content, metadata=payload)
+                    )
+        else:
+            vectorstore = _get_vectorstore()
+            collection = vectorstore._collection
+            result = collection.get(include=["documents", "metadatas"])
 
-        doc_list = result.get("documents") or []
-        meta_list = result.get("metadatas") or []
+            doc_list = result.get("documents") or []
+            meta_list = result.get("metadatas") or []
 
-        if not doc_list:
+            if not doc_list:
+                _bm25_index = None
+                _bm25_corpus = []
+                return
+
+            _bm25_corpus = []
+            for i, doc_text in enumerate(doc_list):
+                metadata = meta_list[i] if i < len(meta_list) else {}
+                _bm25_corpus.append(Document(page_content=doc_text, metadata=metadata))
+
+        if not _bm25_corpus:
             _bm25_index = None
             _bm25_corpus = []
             return
-
-        _bm25_corpus = []
-        for i, doc_text in enumerate(doc_list):
-            metadata = meta_list[i] if i < len(meta_list) else {}
-            _bm25_corpus.append(Document(page_content=doc_text, metadata=metadata))
 
         tokenized_corpus = []
         for doc in _bm25_corpus:
@@ -136,11 +181,66 @@ def _metadata_filter_query(question_type: str) -> Optional[dict]:
     return None
 
 
+def _qdrant_search(
+    query: str,
+    question_type: str,
+    top_k: int,
+) -> List[Document]:
+    from qdrant_client.models import Filter, FieldCondition, MatchValue
+
+    client = _get_qdrant_client()
+    embeddings = _get_embeddings()
+    collection_name = config.vector_db.qdrant_collection
+
+    query_filter = None
+    if question_type:
+        type_to_tag = {
+            "fine_penalty": "fine_penalty",
+            "accident_emergency": "accident_emergency",
+            "license_registration": "license_registration",
+            "police_misconduct": "police_misconduct",
+            "rights_complaint": "rights_complaint",
+        }
+        tag = type_to_tag.get(question_type)
+        if tag:
+            query_filter = Filter(
+                must=[FieldCondition(key="tags", match=MatchValue(value=tag))]
+            )
+
+    query_vector = embeddings.embed_query(query)
+
+    results = client.query_points(
+        collection_name=collection_name,
+        query=query_vector,
+        query_filter=query_filter,
+        limit=top_k,
+        with_payload=True,
+    )
+
+    documents = []
+    for point in results.points:
+        payload = dict(point.payload or {})
+        page_content = payload.pop("page_content", "")
+        if not page_content:
+            continue
+        payload["vector_distance"] = round(float(point.score or 0), 4)
+        documents.append(Document(page_content=page_content, metadata=payload))
+
+    logger.info(
+        f"Qdrant vector search: {len(documents)} results",
+        extra={"filter": str(query_filter)},
+    )
+    return documents
+
+
 def _search_with_metadata_filter(
     query: str,
     question_type: str,
     top_k: int,
 ) -> List[Document]:
+    if config.vector_db.provider == "qdrant":
+        return _qdrant_search(query, question_type, top_k)
+
     vectorstore = _get_vectorstore()
     where_filter = _metadata_filter_query(question_type)
 
@@ -188,6 +288,9 @@ def _expand_to_parent_documents(child_docs: List[Document]) -> List[Document]:
     if parent_store is None:
         return child_docs
 
+    if config.vector_db.provider == "qdrant":
+        return _expand_to_parent_qdrant(child_docs)
+
     parent_ids_seen = set()
     parent_docs = []
 
@@ -223,6 +326,62 @@ def _expand_to_parent_documents(child_docs: List[Document]) -> List[Document]:
     if parent_docs:
         logger.info(
             f"Expanded {len(child_docs)} children to {len(parent_docs)} parents"
+        )
+        return parent_docs
+
+    return child_docs
+
+
+def _expand_to_parent_qdrant(child_docs: List[Document]) -> List[Document]:
+    from qdrant_client.models import Filter, FieldCondition, MatchValue
+
+    client = _get_qdrant_client()
+    embeddings = _get_embeddings()
+    parent_collection = config.vector_db.qdrant_parent_collection
+
+    parent_ids_seen = set()
+    parent_docs = []
+
+    for child in child_docs:
+        parent_id = child.metadata.get("parent_id", "")
+        if not parent_id or parent_id in parent_ids_seen:
+            continue
+
+        try:
+            query_vector = embeddings.embed_query(child.page_content[:200])
+
+            results = client.query_points(
+                collection_name=parent_collection,
+                query=query_vector,
+                query_filter=Filter(
+                    must=[
+                        FieldCondition(
+                            key="chunk_type", match=MatchValue(value="parent")
+                        )
+                    ]
+                ),
+                limit=1,
+                with_payload=True,
+            )
+
+            for point in results.points:
+                payload = dict(point.payload or {})
+                page_content = payload.pop("page_content", "")
+                if not page_content:
+                    continue
+                payload["expanded_from_child"] = True
+                payload["child_parent_id"] = parent_id
+                payload["vector_distance"] = round(float(point.score or 0), 4)
+                parent_doc = Document(page_content=page_content, metadata=payload)
+                parent_docs.append(parent_doc)
+                parent_ids_seen.add(parent_id)
+                break
+        except Exception as e:
+            logger.warning(f"Qdrant parent expansion failed for {parent_id}: {e}")
+
+    if parent_docs:
+        logger.info(
+            f"Expanded {len(child_docs)} children to {len(parent_docs)} parents (Qdrant)"
         )
         return parent_docs
 

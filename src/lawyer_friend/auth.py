@@ -9,11 +9,29 @@ def _hash_password(password: str) -> str:
     return hashlib.sha256(f"{password}{SALT}".encode()).hexdigest()
 
 
-def _create_user(username: str, password: str, full_name: str):
+def _create_user(
+    username: str,
+    password: str,
+    full_name: str,
+    phone_number: str = "",
+    linkedin_profile: str = "",
+):
+    import json
+
     hashed = _hash_password(password)
+    user_data = json.dumps(
+        {
+            "username": username,
+            "password": hashed,
+            "full_name": full_name,
+            "phone_number": phone_number,
+            "linkedin_profile": linkedin_profile,
+            "is_admin": False,
+        }
+    )
     memory_store._redis.set(
         f"user:{username}",
-        f'{{"username":"{username}","password":"{hashed}","full_name":"{full_name}"}}',
+        user_data,
         ttl=86400 * 365,
     )
 
@@ -39,6 +57,31 @@ def _get_full_name(username: str) -> str:
 
         return json.loads(raw).get("full_name", username)
     return username
+
+
+def _get_user(username: str):
+    import json
+
+    raw = memory_store._redis.get(f"user:{username}")
+    if raw:
+        return json.loads(raw)
+    return None
+
+
+def _is_admin(username: str) -> bool:
+    user = _get_user(username)
+    if user:
+        return user.get("is_admin", False)
+    return False
+
+
+ADMIN_USERNAMES = ["admin", "blocksone"]
+
+
+def _check_admin(username: str) -> bool:
+    if username in ADMIN_USERNAMES:
+        return True
+    return _is_admin(username)
 
 
 def show_login_page():
