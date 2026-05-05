@@ -1,0 +1,106 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Lawyer Friend - Dark Premium Legal Theme */
+    --background: 222 47% 6%;
+    --foreground: 40 30% 92%;
+
+    --card: 222 45% 9%;
+    --card-foreground: 40 30% 92%;
+
+    --popover: 222 45% 9%;
+    --popover-foreground: 40 30% 92%;
+
+    /* Gold accent */
+    --primary: 42 55% 60%;
+    --primary-foreground: 222 47% 8%;
+    --primary-glow: 44 70% 70%;
+
+    --secondary: 222 40% 14%;
+    --secondary-foreground: 40 30% 92%;
+
+    --muted: 222 35% 14%;
+    --muted-foreground: 40 15% 65%;
+
+    --accent: 42 55% 60%;
+    --accent-foreground: 222 47% 8%;
+
+    --destructive: 0 70% 55%;
+    --destructive-foreground: 40 30% 92%;
+
+    --border: 222 35% 18%;
+    --input: 222 35% 18%;
+    --ring: 42 55% 60%;
+
+    --success: 142 60% 50%;
+
+    --radius: 0.75rem;
+
+    /* Gradients */
+    --gradient-bg: radial-gradient(ellipse at top right, hsl(222 50% 12%), hsl(222 47% 6%) 60%);
+    --gradient-gold: linear-gradient(135deg, hsl(42 55% 60%), hsl(36 60% 50%));
+    --gradient-card: linear-gradient(180deg, hsl(222 45% 10%), hsl(222 47% 8%));
+
+    /* Shadows */
+    --shadow-gold: 0 8px 30px -8px hsl(42 55% 60% / 0.3);
+    --shadow-card: 0 4px 20px -4px hsl(222 60% 2% / 0.6);
+
+    --sidebar-background: 222 47% 6%;
+    --sidebar-foreground: 40 30% 92%;
+    --sidebar-primary: 42 55% 60%;
+    --sidebar-primary-foreground: 222 47% 8%;
+    --sidebar-accent: 222 40% 12%;
+    --sidebar-accent-foreground: 40 30% 92%;
+    --sidebar-border: 222 35% 15%;
+    --sidebar-ring: 42 55% 60%;
+  }
+
+  .dark {
+    --background: 222 47% 6%;
+    --foreground: 40 30% 92%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    @apply dark;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+    background: var(--gradient-bg);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+}
+
+@layer components {
+  .font-serif-display {
+    font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+    letter-spacing: 0.02em;
+  }
+
+  .gold-text {
+    background: var(--gradient-gold);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .faq-card {
+    @apply rounded-xl border border-border/60 bg-card/40 backdrop-blur-sm
+           p-4 flex items-center gap-4 transition-all duration-300
+           hover:border-primary/50 hover:bg-card/70 cursor-pointer;
+  }
+
+  .faq-icon-box {
+    @apply w-12 h-12 rounded-lg bg-secondary/70 flex items-center justify-center text-2xl shrink-0;
+  }
+}

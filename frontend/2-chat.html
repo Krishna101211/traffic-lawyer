@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;800&amp;family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&amp;family=Cormorant+Garamond:ital,wght@0,400;1,400&amp;family=EB+Garamond:wght@400;500&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-surface {
+            background: rgba(26, 34, 52, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glass-active {
+            background: rgba(26, 34, 52, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(200, 169, 81, 0.3);
+        }
+        .tricolor-bar {
+            height: 2px;
+            background: linear-gradient(to right, #FF9933, #FFFFFF, #138808);
+        }
+        .legal-diamond {
+            width: 8px;
+            height: 8px;
+            background-color: #C8A951;
+            transform: rotate(45deg);
+            display: inline-block;
+            margin-right: 12px;
+        }
+.theme-toggle {
+    position: fixed; top: 16px; right: 16px; z-index: 100;
+    width: 40px; height: 40px; border-radius: 50%;
+    background: rgba(26,34,52,0.8); backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.1); color: #e5c469;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all 0.3s ease;
+}
+.theme-toggle:hover { border-color: rgba(200,169,81,0.3); }
+html:not(.dark) .theme-toggle { background: rgba(255,255,255,0.8); border-color: rgba(0,0,0,0.1); color: #745b04; }
+html:not(.dark) body { background: #F5F3EE; }
+html:not(.dark) .bg-\[\#0B1120\] { background-color: #F5F3EE !important; }
+html:not(.dark) header { background: rgba(245,243,238,0.95) !important; border-color: rgba(0,0,0,0.08) !important; }
+html:not(.dark) aside { background: rgba(245,243,238,0.95) !important; border-color: rgba(0,0,0,0.08) !important; }
+html:not(.dark) .glass-surface { background: rgba(255,255,255,0.7); border-color: rgba(0,0,0,0.08); }
+html:not(.dark) .glass-active { background: rgba(255,255,255,0.85); border-color: rgba(200,169,81,0.25); }
+html:not(.dark) .text-on-surface { color: #1a1a2e !important; }
+html:not(.dark) .text-slate-400, html:not(.dark) .text-slate-300 { color: #6B7280 !important; }
+html:not(.dark) .text-slate-500 { color: #9CA3AF !important; }
+html:not(.dark) .text-\[\#C8A951\] { color: #9A7B2C !important; }
+html:not(.dark) .border-white\/10 { border-color: rgba(0,0,0,0.08) !important; }
+html:not(.dark) .border-white\/5 { border-color: rgba(0,0,0,0.05) !important; }
+html:not(.dark) .bg-white\/5 { background: rgba(0,0,0,0.04) !important; }
+html:not(.dark) .bg-\[\#C8A951\]\/10 { background: rgba(154,123,44,0.08) !important; }
+html:not(.dark) .bg-\[\#C8A951\] { background-color: #9A7B2C !important; }
+html:not(.dark) .text-\[\#0B1120\] { color: #fff !important; }
+html:not(.dark) .hover\:text-\[\#C8A951\]:hover { color: #9A7B2C !important; }
+html:not(.dark) .hover\:text-white:hover { color: #1a1a2e !important; }
+html:not(.dark) .hover\:bg-white\/5:hover { background: rgba(0,0,0,0.04) !important; }
+html:not(.dark) .placeholder-slate-500::placeholder { color: #9CA3AF !important; }
+html:not(.dark) .bg-gradient-to-t { --tw-gradient-to: #F5F3EE !important; }
+html:not(.dark) .via-background\/95 { --tw-gradient-via: rgba(245,243,238,0.95) !important; }
+.sidebar-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 35; }
+@media (min-width: 768px) { .sidebar-backdrop { display: none !important; } }
+.form-panel { display: none; }
+.form-panel.active { display: block; }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-primary-fixed": "#241a00",
+                      "on-surface": "#dde2f8",
+                      "on-secondary": "#023a00",
+                      "background": "#0d1322",
+                      "inverse-surface": "#dde2f8",
+                      "surface-container": "#191f2f",
+                      "on-surface-variant": "#cfc5b2",
+                      "surface-dim": "#0d1322",
+                      "secondary": "#72de5c",
+                      "surface-container-high": "#242a3a",
+                      "error": "#ffb4ab",
+                      "tertiary-container": "#f8942e",
+                      "secondary-container": "#078200",
+                      "primary-fixed-dim": "#e4c368",
+                      "tertiary": "#ffb97e",
+                      "on-secondary-fixed": "#012200",
+                      "on-primary-container": "#503e00",
+                      "inverse-on-surface": "#2a3040",
+                      "on-error": "#690005",
+                      "on-primary": "#3d2f00",
+                      "on-secondary-container": "#d9ffc9",
+                      "surface-tint": "#e4c368",
+                      "tertiary-fixed": "#ffdcc2",
+                      "secondary-fixed-dim": "#72de5c",
+                      "on-error-container": "#ffdad6",
+                      "error-container": "#93000a",
+                      "outline": "#98907e",
+                      "surface-bright": "#33394a",
+                      "primary-fixed": "#ffe08d",
+                      "surface-variant": "#2f3445",
+                      "surface": "#0d1322",
+                      "on-tertiary-container": "#633400",
+                      "outline-variant": "#4c4638",
+                      "on-tertiary": "#4c2700",
+                      "primary": "#e5c469",
+                      "surface-container-lowest": "#080e1d",
+                      "on-background": "#dde2f8",
+                      "on-primary-fixed-variant": "#584400",
+                      "secondary-fixed": "#8dfc75",
+                      "on-secondary-fixed-variant": "#035300",
+                      "on-tertiary-fixed-variant": "#6d3a00",
+                      "tertiary-fixed-dim": "#ffb77a",
+                      "primary-container": "#c8a951",
+                      "surface-container-highest": "#2f3445",
+                      "inverse-primary": "#745b04",
+                      "surface-container-low": "#151b2b",
+                      "on-tertiary-fixed": "#2e1500"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "gutter": "24px",
+                      "container-max": "1200px",
+                      "stack-md": "24px",
+                      "margin-mobile": "16px",
+                      "unit": "8px",
+                      "stack-lg": "48px",
+                      "margin-desktop": "40px",
+                      "stack-sm": "8px"
+              },
+              "fontFamily": {
+                      "quote": ["EB Garamond"],
+                      "body-md": ["DM Sans"],
+                      "h1": ["Cinzel"],
+                      "h2": ["Cinzel"],
+                      "body-lg": ["DM Sans"],
+                      "label-caps": ["DM Sans"],
+                      "subtitle-italic": ["Cormorant Garamond"],
+                      "hero-display": ["Cinzel"]
+              },
+              "fontSize": {
+                      "quote": ["20px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                      "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                      "h1": ["32px", {"lineHeight": "1.3", "letterSpacing": "2px", "fontWeight": "700"}],
+                      "h2": ["24px", {"lineHeight": "1.4", "letterSpacing": "1px", "fontWeight": "700"}],
+                      "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                      "label-caps": ["12px", {"lineHeight": "1", "letterSpacing": "1.5px", "fontWeight": "700"}],
+                      "subtitle-italic": ["20px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                      "hero-display": ["48px", {"lineHeight": "1.2", "letterSpacing": "4px", "fontWeight": "700"}]
+              }
+            },
+          },
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface font-body-md selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-6 py-4 bg-[#0B1120] backdrop-blur-md border-b border-white/10 shadow-2xl shadow-black/50">
+<div class="absolute top-0 left-0 w-full tricolor-bar"></div>
+<div class="flex items-center gap-4">
+<span class="text-[#C8A951] font-bold text-xl tracking-tighter font-h1">LAWYER FRIEND</span>
+<div class="h-6 w-px bg-white/10 mx-2"></div>
+<div class="flex items-center gap-4 text-slate-400 font-label-caps uppercase">
+<div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-sm">chat_bubble</span> <span id="stat-questions">5</span> questions</div>
+<div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-sm">database</span> <span id="stat-tokens">12,450</span> tokens</div>
+<div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-sm">bolt</span> 3</div>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<button class="md:hidden" onclick="toggleSidebar()" style="background:none;border:none;color:#C8A951;cursor:pointer"><span class="material-symbols-outlined">menu</span></button>
+<button class="theme-toggle" onclick="toggleTheme()" style="position:static"><span class="material-symbols-outlined dark:hidden" style="font-size:20px">dark_mode</span><span class="material-symbols-outlined hidden dark:inline" style="font-size:20px">light_mode</span></button>
+<div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10">
+<span class="material-symbols-outlined text-[#C8A951]" data-icon="account_circle">account_circle</span>
+<span class="text-xs font-label-caps uppercase tracking-wider">Username</span>
+</div>
+<button class="text-[#C8A951] hover:text-white transition-colors duration-300">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+</div>
+</header>
+<div class="flex h-screen pt-20">
+<!-- SideNavBar -->
+<div id="sidebar-backdrop" class="sidebar-backdrop hidden" onclick="toggleSidebar()"></div>
+<aside id="sidebar" class="fixed left-0 top-0 h-full z-40 flex flex-col pt-20 bg-[#0B1120]/90 backdrop-blur-xl h-full w-72 border-r border-white/10 shadow-[10px_0_30px_rgba(0,0,0,0.5)] -translate-x-full md:translate-x-0 transition-transform duration-300">
+<div class="p-6 border-b border-white/5 mb-4 pb-4">
+<h2 class="text-[#C8A951] font-h2 text-lg">Guardian Counsel</h2>
+<p class="text-slate-400 text-xs font-label-caps">Maharashtra Traffic Division</p>
+</div>
+<nav class="flex-1 px-4 space-y-2">
+<div data-page="chat" onclick="switchPage('chat')" class="bg-[#C8A951]/10 text-[#C8A951] border-r-2 border-[#C8A951] flex items-center gap-3 px-4 py-3 cursor-pointer">
+<span class="material-symbols-outlined" data-icon="forum">forum</span>
+<span class="font-medium text-sm">Active Chat</span>
+</div>
+<div data-page="library" onclick="switchPage('library')" class="text-slate-400 flex items-center gap-3 px-4 py-3 hover:bg-white/5 hover:text-white transition-all cursor-pointer">
+<span class="material-symbols-outlined" data-icon="gavel">gavel</span>
+<span class="font-medium text-sm">Legal Library</span>
+</div>
+<div data-page="history" onclick="switchPage('history')" class="text-slate-400 flex items-center gap-3 px-4 py-3 hover:bg-white/5 hover:text-white transition-all cursor-pointer">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span class="font-medium text-sm">Violation History</span>
+</div>
+<div data-page="vehicles" onclick="switchPage('vehicles')" class="text-slate-400 flex items-center gap-3 px-4 py-3 hover:bg-white/5 hover:text-white transition-all cursor-pointer">
+<span class="material-symbols-outlined" data-icon="directions_car">directions_car</span>
+<span class="font-medium text-sm">My Vehicles</span>
+</div>
+</nav>
+<div class="p-6 space-y-6">
+<div class="glass-surface p-4 rounded-xl space-y-3">
+<p class="text-xs font-label-caps text-slate-400 uppercase">Context Settings</p>
+<div class="flex items-center justify-between">
+<span class="text-xs">Vehicle</span>
+<span class="text-xs text-[#C8A951] font-bold">Two-Wheeler</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-xs">Language</span>
+<span class="text-xs text-[#C8A951] font-bold">Hinglish</span>
+</div>
+<div class="w-full bg-white/5 h-1.5 rounded-full mt-2 overflow-hidden">
+<div class="bg-[#C8A951] h-full w-[60%]"></div>
+</div>
+<p class="text-[10px] text-center text-slate-500 uppercase tracking-widest">3 / 5 Questions Left Today</p>
+</div>
+<button class="w-full py-3 bg-[#C8A951] text-[#0B1120] font-label-caps text-center rounded-lg hover:brightness-110 transition-all">
+                    Upgrade to Premium
+                </button>
+</div>
+</aside>
+<!-- Main Chat Canvas -->
+<main class="ml-72 flex-1 relative flex flex-col">
+<div id="page-chat" class="page-content flex-1 overflow-y-auto">
+<div id="chat-messages" class="px-12 py-8 space-y-stack-lg">
+<!-- User Message -->
+<div class="flex justify-end">
+<div class="max-w-[70%] glass-surface p-6 rounded-2xl rounded-tr-none border-white/5">
+<p class="text-body-lg text-on-surface">Bina helmet ke chalane par kitna fine hai?</p>
+<p class="text-[10px] text-slate-500 mt-2 text-right uppercase tracking-widest">14:22 PM</p>
+</div>
+</div>
+<!-- AI Response -->
+<div class="flex justify-start">
+<div class="max-w-[85%] glass-active p-8 rounded-2xl rounded-tl-none relative overflow-hidden">
+<div class="absolute top-0 left-0 w-full tricolor-bar"></div>
+<div class="flex items-center gap-3 mb-6">
+<span class="material-symbols-outlined text-[#C8A951]" data-icon="gavel" data-weight="fill" style="font-variation-settings: 'FILL' 1;">gavel</span>
+<span class="font-h2 text-sm text-[#C8A951] uppercase tracking-widest">Legal Counsel Analysis</span>
+</div>
+<div class="space-y-4 text-body-lg leading-relaxed">
+<p>According to the recent amendments in the Motor Vehicles Act (Maharashtra Division):</p>
+<div class="p-5 bg-white/5 rounded-xl border-l-4 border-[#C8A951]">
+<p><span class="text-[#C8A951] font-bold">Section 129</span> ke under, bina helmet ke chalane par fine <span class="text-[#C8A951] font-bold">Rs 1,000</span> hai aur iske saath hi aapka driving license <span class="text-[#C8A951] font-bold">3 mahine</span> ke liye suspend kiya ja sakta hai.</p>
+</div>
+<p>Kripya dhyan dein ki helmet ISI mark ka hona chahiye aur chinstrap bandha hona anivarya hai, anyatha section 194D ke tehat karyawahi ho sakti hai.</p>
+</div>
+<!-- Sources -->
+<div class="mt-8 pt-6 border-t border-white/10">
+<h4 class="text-xs font-label-caps text-slate-400 mb-4 uppercase">Citations &amp; References</h4>
+<ul class="space-y-2">
+<li class="flex items-center text-sm text-slate-300">
+<span class="legal-diamond"></span>
+<span class="text-[#C8A951] font-bold mr-2">[1]</span> Motor Vehicles (Amendment) Act, 2019 - Section 129
+                                </li>
+<li class="flex items-center text-sm text-slate-300">
+<span class="legal-diamond"></span>
+<span class="text-[#C8A951] font-bold mr-2">[2]</span> Maharashtra Motor Vehicle Rules, Rule 250
+                                </li>
+<li class="flex items-center text-sm text-slate-300">
+<span class="legal-diamond"></span>
+<span class="text-[#C8A951] font-bold mr-2">[3]</span> Central Motor Vehicles Rules, 1989
+                                </li>
+</ul>
+</div>
+<div class="mt-6 flex justify-between items-center">
+<p class="text-[10px] text-slate-500 uppercase tracking-tighter">Tokens: 245 in + 189 out = 434 total</p>
+<div class="flex gap-4">
+<button class="text-slate-500 hover:text-[#C8A951] transition-colors"><span class="material-symbols-outlined text-sm">content_copy</span></button>
+<button class="text-slate-500 hover:text-[#C8A951] transition-colors"><span class="material-symbols-outlined text-sm">thumb_up</span></button>
+<button class="text-slate-500 hover:text-[#C8A951] transition-colors"><span class="material-symbols-outlined text-sm">share</span></button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Typing Indicator -->
+<div id="typing-indicator" class="flex items-center gap-4 py-4 px-2">
+<div class="flex gap-1.5">
+<div class="w-2 h-2 bg-[#C8A951] rounded-full opacity-40"></div>
+<div class="w-2 h-2 bg-[#C8A951] rounded-full opacity-70"></div>
+<div class="w-2 h-2 bg-[#C8A951] rounded-full"></div>
+</div>
+<span class="text-sm italic font-subtitle-italic text-slate-400">Soch raha hoon...</span>
+</div>
+</div>
+<div id="page-library" class="page-content hidden flex-1 overflow-y-auto px-4 md:px-12 py-8">
+    <h2 class="text-[#C8A951] font-h2 text-2xl md:text-3xl tracking-wider uppercase mb-8">Legal Library</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl">
+        <div class="glass-surface p-6 rounded-xl"><div class="flex items-center gap-3 mb-3"><span class="material-symbols-outlined text-[#C8A951]">menu_book</span><h3 class="font-h2 text-sm text-[#C8A951] uppercase tracking-wider">Motor Vehicles Act, 1988</h3></div><p class="text-sm text-slate-400">The primary legislation governing road transport in India.</p></div>
+        <div class="glass-surface p-6 rounded-xl"><div class="flex items-center gap-3 mb-3"><span class="material-symbols-outlined text-[#C8A951]">gavel</span><h3 class="font-h2 text-sm text-[#C8A951] uppercase tracking-wider">Amendment Act, 2019</h3></div><p class="text-sm text-slate-400">Major amendments including increased penalties and provisions.</p></div>
+        <div class="glass-surface p-6 rounded-xl"><div class="flex items-center gap-3 mb-3"><span class="material-symbols-outlined text-[#C8A951]">article</span><h3 class="font-h2 text-sm text-[#C8A951] uppercase tracking-wider">Central MV Rules, 1989</h3></div><p class="text-sm text-slate-400">Rules framed under the Motor Vehicles Act for implementation.</p></div>
+        <div class="glass-surface p-6 rounded-xl"><div class="flex items-center gap-3 mb-3"><span class="material-symbols-outlined text-[#C8A951]">account_balance</span><h3 class="font-h2 text-sm text-[#C8A951] uppercase tracking-wider">Maharashtra MV Rules</h3></div><p class="text-sm text-slate-400">State-specific rules for Maharashtra traffic enforcement.</p></div>
+    </div>
+</div>
+<div id="page-history" class="page-content hidden flex-1 overflow-y-auto px-4 md:px-12 py-8">
+    <h2 class="text-[#C8A951] font-h2 text-2xl md:text-3xl tracking-wider uppercase mb-8">Violation History</h2>
+    <div class="glass-surface rounded-xl overflow-hidden max-w-4xl">
+        <table class="w-full text-sm"><thead><tr class="border-b border-white/10 text-slate-400 font-label-caps text-xs uppercase"><th class="p-4 text-left">Date</th><th class="p-4 text-left">Violation</th><th class="p-4 text-left">Section</th><th class="p-4 text-left">Fine</th><th class="p-4 text-left">Status</th></tr></thead><tbody class="text-on-surface"><tr class="border-b border-white/5"><td class="p-4">15 Jan 2025</td><td class="p-4">No Helmet</td><td class="p-4">Sec 129</td><td class="p-4">₹1,000</td><td class="p-4"><span class="px-2 py-1 rounded-full text-xs bg-secondary/10 text-secondary border border-secondary/30">Paid</span></td></tr><tr class="border-b border-white/5"><td class="p-4">03 Mar 2025</td><td class="p-4">Signal Jump</td><td class="p-4">Sec 119</td><td class="p-4">₹500</td><td class="p-4"><span class="px-2 py-1 rounded-full text-xs bg-tertiary/10 text-tertiary border border-tertiary/30">Pending</span></td></tr><tr class="border-b border-white/5"><td class="p-4">22 Apr 2025</td><td class="p-4">Overspeeding</td><td class="p-4">Sec 112</td><td class="p-4">₹2,000</td><td class="p-4"><span class="px-2 py-1 rounded-full text-xs bg-primary/10 text-primary border border-primary/30">Contested</span></td></tr><tr><td class="p-4">10 May 2025</td><td class="p-4">No Seatbelt</td><td class="p-4">Sec 138(3)</td><td class="p-4">₹1,000</td><td class="p-4"><span class="px-2 py-1 rounded-full text-xs bg-secondary/10 text-secondary border border-secondary/30">Paid</span></td></tr></tbody></table>
+    </div>
+</div>
+<div id="page-vehicles" class="page-content hidden flex-1 overflow-y-auto px-4 md:px-12 py-8">
+    <h2 class="text-[#C8A951] font-h2 text-2xl md:text-3xl tracking-wider uppercase mb-8">My Vehicles</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl">
+        <div class="glass-surface p-6 rounded-xl"><div class="flex items-center justify-between mb-4"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[#C8A951] text-3xl">two_wheeler</span><div><p class="font-bold text-on-surface">MH-12-AB-1234</p><p class="text-xs text-slate-400">Two-Wheeler</p></div></div><span class="px-2 py-1 rounded-full text-xs bg-secondary/10 text-secondary border border-secondary/30">Active</span></div><div class="space-y-2 text-sm"><div class="flex justify-between"><span class="text-slate-400">Insurance</span><span class="text-on-surface">Valid till Dec 2025</span></div><div class="flex justify-between"><span class="text-slate-400">PUCC</span><span class="text-on-surface">Valid till Nov 2025</span></div></div></div>
+        <div class="glass-surface p-6 rounded-xl"><div class="flex items-center justify-between mb-4"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[#C8A951] text-3xl">directions_car</span><div><p class="font-bold text-on-surface">MH-14-CD-5678</p><p class="text-xs text-slate-400">Four-Wheeler</p></div></div><span class="px-2 py-1 rounded-full text-xs bg-tertiary/10 text-tertiary border border-tertiary/30">Expiring</span></div><div class="space-y-2 text-sm"><div class="flex justify-between"><span class="text-slate-400">Insurance</span><span class="text-tertiary">Expires Jun 2025</span></div><div class="flex justify-between"><span class="text-slate-400">PUCC</span><span class="text-on-surface">Valid till Mar 2026</span></div></div></div>
+    </div>
+    <button class="mt-6 px-6 py-3 bg-[#C8A951] text-[#0B1120] font-label-caps rounded-lg hover:brightness-110 transition-all flex items-center gap-2"><span class="material-symbols-outlined text-sm">add</span> Add Vehicle</button>
+</div>
+<!-- Chat Input Area -->
+<div class="chat-input-area p-8 bg-gradient-to-t from-background via-background/95 to-transparent">
+<div class="max-w-4xl mx-auto relative group">
+<div class="absolute -inset-0.5 bg-gradient-to-r from-transparent via-[#C8A951]/20 to-transparent rounded-2xl blur opacity-30 group-focus-within:opacity-100 transition duration-500"></div>
+<div class="relative glass-active rounded-2xl flex items-center p-2 shadow-2xl">
+<button class="p-3 text-slate-400 hover:text-[#C8A951] transition-colors">
+<span class="material-symbols-outlined">attach_file</span>
+</button>
+<input id="chat-input" class="flex-1 bg-transparent border-none focus:ring-0 text-on-surface placeholder-slate-500 py-4 px-2 font-body-lg" placeholder="💬 Type your question here..." type="text" onkeydown="if(event.key==='Enter')sendMessage()"/>
+<button onclick="sendMessage()" class="bg-[#C8A951] text-[#0B1120] p-4 rounded-xl flex items-center justify-center hover:shadow-[0_0_20px_rgba(200,169,81,0.4)] transition-all active:scale-95">
+<span class="material-symbols-outlined font-bold">send</span>
+</button>
+</div>
+<div class="flex justify-center gap-8 mt-4 text-[10px] text-slate-500 font-label-caps uppercase tracking-widest">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">verified_user</span> Accurate Citations</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">gavel</span> High Court Verified</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">history_edu</span> 2024 Amendments</span>
+</div>
+</div>
+</div>
+</main>
+</div>
+<!-- Decorative Elements -->
+<div class="fixed top-20 right-10 w-64 h-64 bg-[#C8A951] opacity-[0.03] blur-[100px] pointer-events-none rounded-full"></div>
+<div class="fixed bottom-10 left-80 w-96 h-96 bg-primary opacity-[0.02] blur-[120px] pointer-events-none rounded-full"></div>
+<script>
+let questionCount=1,totalTokens=434;
+function initTheme(){const s=localStorage.getItem('lf-theme');if(s==='light')document.documentElement.classList.remove('dark');else document.documentElement.classList.add('dark')}
+function toggleTheme(){const h=document.documentElement;h.classList.toggle('dark');localStorage.setItem('lf-theme',h.classList.contains('dark')?'dark':'light')}
+function toggleSidebar(){const s=document.getElementById('sidebar'),b=document.getElementById('sidebar-backdrop');s.classList.toggle('-translate-x-full');b.classList.toggle('hidden')}
+function switchPage(p){document.querySelectorAll('.page-content').forEach(el=>el.classList.add('hidden'));document.getElementById('page-'+p).classList.remove('hidden');document.querySelectorAll('[data-page]').forEach(n=>{n.classList.toggle('bg-[#C8A951]/10',n.dataset.page===p);n.classList.toggle('text-[#C8A951]',n.dataset.page===p);n.classList.toggle('border-r-2',n.dataset.page===p);n.classList.toggle('border-[#C8A951]',n.dataset.page===p);if(n.dataset.page!==p){n.classList.remove('bg-[#C8A951]/10','text-[#C8A951]','border-r-2','border-[#C8A951]')}});
+const ci=document.querySelector('.chat-input-area');if(ci)ci.style.display=p==='chat'?'block':'none'}
+function sendMessage(){const i=document.getElementById('chat-input');const t=i.value.trim();if(!t)return;i.value='';questionCount++;totalTokens+=Math.floor(Math.random()*300)+200;updateStats();const c=document.getElementById('chat-messages');const now=new Date();const ts=now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true});const um=document.createElement('div');um.className='flex justify-end';um.innerHTML='<div class="max-w-[70%] glass-surface p-6 rounded-2xl rounded-tr-none border-white/5"><p class="text-body-lg text-on-surface">'+escapeHtml(t)+'</p><p class="text-[10px] text-slate-500 mt-2 text-right uppercase tracking-widest">'+ts+'</p></div>';c.appendChild(um);const ti=document.getElementById('typing-indicator');ti.classList.remove('hidden');c.scrollTop=c.scrollHeight;setTimeout(()=>{ti.classList.add('hidden');const am=document.createElement('div');am.className='flex justify-start';const tin=Math.floor(Math.random()*200)+100,tout=Math.floor(Math.random()*300)+150;am.innerHTML='<div class="max-w-[85%] glass-active p-8 rounded-2xl rounded-tl-none relative overflow-hidden"><div class="absolute top-0 left-0 w-full tricolor-bar"></div><div class="flex items-center gap-3 mb-6"><span class="material-symbols-outlined text-[#C8A951]" style="font-variation-settings:\'FILL\' 1;">gavel</span><span class="font-h2 text-sm text-[#C8A951] uppercase tracking-widest">Legal Counsel Analysis</span></div><div class="space-y-4 text-body-lg leading-relaxed"><p>Thank you for your question. Here is the legal analysis:</p><div class="p-5 bg-white/5 rounded-xl border-l-4 border-[#C8A951]"><p><span class="text-[#C8A951] font-bold">Key Finding:</span> '+escapeHtml(t)+'</p></div><p>For more detailed guidance, please consult the relevant sections of the Motor Vehicles Act.</p></div><div class="mt-8 pt-6 border-t border-white/10"><h4 class="text-xs font-label-caps text-slate-400 mb-4 uppercase">Citations & References</h4><ul class="space-y-2"><li class="flex items-center text-sm text-slate-300"><span class="legal-diamond"></span><span class="text-[#C8A951] font-bold mr-2">[1]</span> Motor Vehicles Act, 1988</li></ul></div><div class="mt-6 flex justify-between items-center"><p class="text-[10px] text-slate-500 uppercase tracking-wider">Tokens: '+tin+' in + '+tout+' out = '+(tin+tout)+' total</p><div class="flex gap-4"><button class="text-slate-500 hover:text-[#C8A951] transition-colors" onclick="copyResponse(this)"><span class="material-symbols-outlined text-sm">content_copy</span></button><button class="text-slate-500 hover:text-[#C8A951] transition-colors" onclick="toggleThumb(this)"><span class="material-symbols-outlined text-sm">thumb_up</span></button><button class="text-slate-500 hover:text-[#C8A951] transition-colors"><span class="material-symbols-outlined text-sm">share</span></button></div></div></div>';c.appendChild(am);c.scrollTop=c.scrollHeight},1500+Math.random()*1000)}
+function escapeHtml(t){const d=document.createElement('div');d.textContent=t;return d.innerHTML}
+function copyResponse(btn){const m=btn.closest('.glass-active');const t=m.querySelector('.space-y-4')?.textContent||'';navigator.clipboard.writeText(t.trim()).then(()=>{btn.querySelector('.material-symbols-outlined').textContent='check';btn.style.color='#C8A951';setTimeout(()=>{btn.querySelector('.material-symbols-outlined').textContent='content_copy';btn.style.color=''},2000)})}
+function toggleThumb(btn){const i=btn.querySelector('.material-symbols-outlined');const f=i.style.fontVariationSettings.includes("'FILL' 1");i.style.fontVariationSettings=f?"'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24":"'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24";btn.style.color=f?'':'#C8A951'}
+function updateStats(){document.getElementById('stat-questions').textContent=questionCount;document.getElementById('stat-tokens').textContent=totalTokens.toLocaleString()}
+initTheme();
+</script>
+</body></html>

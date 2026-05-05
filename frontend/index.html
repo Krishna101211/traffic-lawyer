@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Lawyer Friend - Aapka Apna Legal Assistant</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&amp;family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&amp;family=EB+Garamond:ital,wght@0,400;1,400&amp;family=Cormorant+Garamond:ital,wght@1,400&amp;family=Libre+Baskerville:ital@0;1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-fixed": "#241a00",
+                        "on-surface": "#dde2f8",
+                        "on-secondary": "#023a00",
+                        "background": "#0d1322",
+                        "inverse-surface": "#dde2f8",
+                        "surface-container": "#191f2f",
+                        "on-surface-variant": "#cfc5b2",
+                        "surface-dim": "#0d1322",
+                        "secondary": "#72de5c",
+                        "surface-container-high": "#242a3a",
+                        "error": "#ffb4ab",
+                        "tertiary-container": "#f8942e",
+                        "secondary-container": "#078200",
+                        "primary-fixed-dim": "#e4c368",
+                        "tertiary": "#ffb97e",
+                        "on-secondary-fixed": "#012200",
+                        "on-primary-container": "#503e00",
+                        "inverse-on-surface": "#2a3040",
+                        "on-error": "#690005",
+                        "on-primary": "#3d2f00",
+                        "on-secondary-container": "#d9ffc9",
+                        "surface-tint": "#e4c368",
+                        "tertiary-fixed": "#ffdcc2",
+                        "secondary-fixed-dim": "#72de5c",
+                        "on-error-container": "#ffdad6",
+                        "error-container": "#93000a",
+                        "outline": "#98907e",
+                        "surface-bright": "#33394a",
+                        "primary-fixed": "#ffe08d",
+                        "surface-variant": "#2f3445",
+                        "surface": "#0d1322",
+                        "on-tertiary-container": "#633400",
+                        "outline-variant": "#4c4638",
+                        "on-tertiary": "#4c2700",
+                        "primary": "#e5c469",
+                        "surface-container-lowest": "#080e1d",
+                        "on-background": "#dde2f8",
+                        "on-primary-fixed-variant": "#584400",
+                        "secondary-fixed": "#8dfc75",
+                        "on-secondary-fixed-variant": "#035300",
+                        "on-tertiary-fixed-variant": "#6d3a00",
+                        "tertiary-fixed-dim": "#ffb77a",
+                        "primary-container": "#c8a951",
+                        "surface-container-highest": "#2f3445",
+                        "inverse-primary": "#745b04",
+                        "surface-container-low": "#151b2b",
+                        "on-tertiary-fixed": "#2e1500"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "24px",
+                        "container-max": "1200px",
+                        "stack-md": "24px",
+                        "margin-mobile": "16px",
+                        "unit": "8px",
+                        "stack-lg": "48px",
+                        "margin-desktop": "40px",
+                        "stack-sm": "8px"
+                    },
+                    "fontFamily": {
+                        "quote": ["EB Garamond"],
+                        "body-md": ["DM Sans"],
+                        "h1": ["Cinzel"],
+                        "h2": ["Cinzel"],
+                        "body-lg": ["DM Sans"],
+                        "label-caps": ["DM Sans"],
+                        "subtitle-italic": ["Cormorant Garamond"],
+                        "hero-display": ["Cinzel"]
+                    },
+                    "fontSize": {
+                        "quote": ["20px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                        "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "h1": ["32px", {"lineHeight": "1.3", "letterSpacing": "2px", "fontWeight": "700"}],
+                        "h2": ["24px", {"lineHeight": "1.4", "letterSpacing": "1px", "fontWeight": "700"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "label-caps": ["12px", {"lineHeight": "1", "letterSpacing": "1.5px", "fontWeight": "700"}],
+                        "subtitle-italic": ["20px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                        "hero-display": ["48px", {"lineHeight": "1.2", "letterSpacing": "4px", "fontWeight": "700"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .tricolor-border {
+            border-top: 2px solid;
+            border-image: linear-gradient(to right, #FF9933, #FFFFFF, #138808) 1;
+        }
+        .shimmer-text {
+            background: linear-gradient(90deg, #C8A951 0%, #FFF 50%, #C8A951 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .glass-panel {
+            background: rgba(26, 34, 52, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .legal-diamond::before {
+            content: "◆";
+            color: #C8A951;
+            font-size: 0.6rem;
+            margin-right: 8px;
+        }
+        .theme-toggle {
+            position: fixed; top: 16px; right: 16px; z-index: 100;
+            width: 40px; height: 40px; border-radius: 50%;
+            background: rgba(26,34,52,0.8); backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.1); color: #e5c469;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.3s ease;
+        }
+        .theme-toggle:hover { border-color: rgba(200,169,81,0.3); }
+        html:not(.dark) .theme-toggle { background: rgba(255,255,255,0.8); border-color: rgba(0,0,0,0.1); color: #745b04; }
+        html:not(.dark) body { background: #F5F3EE; }
+        html:not(.dark) .bg-\[\#0B1120\] { background-color: #F5F3EE !important; }
+        html:not(.dark) header { background: rgba(245,243,238,0.95) !important; border-color: rgba(0,0,0,0.08) !important; }
+        html:not(.dark) nav { background: rgba(245,243,238,0.95) !important; border-color: rgba(0,0,0,0.08) !important; }
+        html:not(.dark) .glass-panel { background: rgba(255,255,255,0.7); border-color: rgba(0,0,0,0.08); }
+        html:not(.dark) .text-on-background, html:not(.dark) .text-on-surface { color: #1a1a2e !important; }
+        html:not(.dark) .text-slate-400 { color: #6B7280 !important; }
+        html:not(.dark) .text-slate-300 { color: #4B5563 !important; }
+        html:not(.dark) .text-slate-500 { color: #9CA3AF !important; }
+        html:not(.dark) .text-\[\#C8A951\] { color: #9A7B2C !important; }
+        html:not(.dark) .border-white\/10 { border-color: rgba(0,0,0,0.08) !important; }
+        html:not(.dark) .border-white\/20 { border-color: rgba(0,0,0,0.1) !important; }
+        html:not(.dark) .border-white\/5 { border-color: rgba(0,0,0,0.05) !important; }
+        html:not(.dark) .bg-white\/10 { background: rgba(0,0,0,0.06) !important; }
+        html:not(.dark) .from-background { --tw-gradient-from: #F5F3EE !important; }
+        html:not(.dark) .via-background\/90 { --tw-gradient-via: rgba(245,243,238,0.9) !important; }
+        html:not(.dark) .bg-\[\#C8A951\]\/10 { background: rgba(154,123,44,0.08) !important; }
+        html:not(.dark) .bg-\[\#C8A951\]\/20 { background: rgba(154,123,44,0.15) !important; }
+        html:not(.dark) .bg-\[\#C8A951\] { background-color: #9A7B2C !important; }
+        html:not(.dark) .text-\[\#0B1120\] { color: #fff !important; }
+        html:not(.dark) .hover\:border-\[\#C8A951\]\/50:hover { border-color: rgba(154,123,44,0.3) !important; }
+        html:not(.dark) .hover\:text-\[\#C8A951\]:hover { color: #9A7B2C !important; }
+        html:not(.dark) .hover\:text-white:hover { color: #1a1a2e !important; }
+        html:not(.dark) .placeholder\:text-slate-500::placeholder { color: #9CA3AF !important; }
+        .sidebar-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 35; }
+        @media (min-width: 768px) { .sidebar-backdrop { display: none !important; } }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen overflow-x-hidden">
+<!-- Top Navigation Bar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-6 py-4 bg-[#0B1120] backdrop-blur-md border-b border-white/10 shadow-2xl shadow-black/50">
+<div class="flex items-center gap-4">
+<h1 class="text-[#C8A951] font-h1 font-bold text-xl tracking-tighter uppercase">LAWYER FRIEND</h1>
+</div>
+<div class="hidden md:flex gap-8">
+<span class="text-[#C8A951] border-b-2 border-[#C8A951] pb-1 font-['Cinzel'] uppercase tracking-widest text-sm cursor-pointer">Home</span>
+<span class="text-slate-400 hover:text-[#C8A951] transition-colors duration-300 font-['Cinzel'] uppercase tracking-widest text-sm cursor-pointer">Legal Library</span>
+<span class="text-slate-400 hover:text-[#C8A951] transition-colors duration-300 font-['Cinzel'] uppercase tracking-widest text-sm cursor-pointer">Violation History</span>
+<span class="text-slate-400 hover:text-[#C8A951] transition-colors duration-300 font-['Cinzel'] uppercase tracking-widest text-sm cursor-pointer">Consultations</span>
+</div>
+<div class="flex items-center gap-4 text-[#C8A951]">
+<button class="md:hidden" onclick="toggleSidebar()" style="background:none;border:none;color:#C8A951;cursor:pointer"><span class="material-symbols-outlined">menu</span></a>
+<button class="theme-toggle" onclick="toggleTheme()" style="position:static"><span class="material-symbols-outlined dark:hidden" style="font-size:20px">dark_mode</span><span class="material-symbols-outlined hidden dark:inline" style="font-size:20px">light_mode</span></a>
+<span class="material-symbols-outlined cursor-pointer hover:scale-110 transition-transform" data-icon="account_circle">account_circle</span>
+</div>
+</header>
+<!-- Side Navigation -->
+<div id="sidebar-backdrop" class="sidebar-backdrop hidden" onclick="toggleSidebar()"></div>
+<nav id="sidebar" class="fixed left-0 top-0 h-full z-40 flex-col pt-24 bg-[#0B1120]/90 backdrop-blur-xl h-full w-72 border-r border-white/10 shadow-[10px_0_30px_rgba(0,0,0,0.5)] -translate-x-full md:translate-x-0 transition-transform duration-300 flex">
+<div class="px-6 mb-8 border-b border-white/5 pb-4">
+<h2 class="text-[#C8A951] font-h2 text-lg">Guardian Counsel</h2>
+<p class="text-xs text-slate-400 uppercase tracking-widest">Maharashtra Traffic Division</p>
+</div>
+<div class="flex flex-col gap-1">
+<a class="text-slate-400 flex items-center gap-3 px-6 py-3 hover:bg-white/5 hover:text-white transition-all group" href="2-chat.html">
+<span class="material-symbols-outlined group-hover:translate-x-1 duration-200" data-icon="gavel">gavel</span>
+<span class="font-medium text-sm">Legal Library</span>
+</a>
+<a class="text-slate-400 flex items-center gap-3 px-6 py-3 hover:bg-white/5 hover:text-white transition-all group" href="2-chat.html">
+<span class="material-symbols-outlined group-hover:translate-x-1 duration-200" data-icon="history">history</span>
+<span class="font-medium text-sm">Violation History</span>
+</a>
+<a class="text-slate-400 flex items-center gap-3 px-6 py-3 hover:bg-white/5 hover:text-white transition-all group" href="2-chat.html">
+<span class="material-symbols-outlined group-hover:translate-x-1 duration-200" data-icon="directions_car">directions_car</span>
+<span class="font-medium text-sm">My Vehicles</span>
+</a>
+<a class="text-slate-400 flex items-center gap-3 px-6 py-3 hover:bg-white/5 hover:text-white transition-all group" href="2-chat.html">
+<span class="material-symbols-outlined group-hover:translate-x-1 duration-200" data-icon="forum">forum</span>
+<span class="font-medium text-sm">Consultations</span>
+</a>
+</div>
+<div class="mt-auto px-6 py-8">
+<button class="w-full py-3 bg-[#C8A951] text-[#0B1120] font-bold rounded-lg shadow-lg hover:brightness-110 transition-all">
+                Upgrade to Premium
+            </a>
+<div class="mt-6 flex flex-col gap-2">
+<a class="text-slate-500 text-xs flex items-center gap-2 hover:text-[#C8A951]" href="#">
+<span class="material-symbols-outlined text-sm" data-icon="settings">settings</span> Settings
+                </a>
+<a class="text-slate-500 text-xs flex items-center gap-2 hover:text-[#C8A951]" href="#">
+<span class="material-symbols-outlined text-sm" data-icon="help_outline">help_outline</span> Support
+                </a>
+</div>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="md:ml-72 pt-24 pb-32 px-6 flex flex-col items-center min-h-screen relative">
+<!-- Background Effects -->
+<div class="absolute inset-0 overflow-hidden -z-10">
+<div class="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-[#C8A951]/10 blur-[120px] rounded-full"></div>
+<div class="absolute bottom-1/4 right-1/4 w-[600px] h-[600px] bg-secondary/5 blur-[150px] rounded-full"></div>
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-tertiary/5 blur-[180px] rounded-full"></div>
+</div>
+<!-- Header Ornament -->
+<div class="text-center mb-4">
+<p class="font-quote italic text-[#C8A951]/60 tracking-[0.3em] text-sm">— Justicia Est Lux —</p>
+</div>
+<!-- Floating Symbols -->
+<div class="flex gap-8 mb-12 opacity-40 justify-center">
+<span class="material-symbols-outlined text-3xl text-[#C8A951]" data-icon="scale">scale</span>
+<span class="material-symbols-outlined text-3xl text-primary" data-icon="menu_book">menu_book</span>
+<span class="material-symbols-outlined text-3xl text-[#C8A951]" data-icon="search">search</span>
+<span class="material-symbols-outlined text-3xl text-primary" data-icon="shield">shield</span>
+<span class="material-symbols-outlined text-3xl text-[#C8A951]" data-icon="article">article</span>
+<span class="material-symbols-outlined text-3xl text-primary" data-icon="account_balance">account_balance</span>
+<span class="material-symbols-outlined text-3xl text-[#C8A951]" data-icon="edit_note">edit_note</span>
+</div>
+<!-- Hero Content -->
+<div class="text-center max-w-4xl">
+<h1 class="font-hero-display text-hero-display shimmer-text mb-2">LAWYER FRIEND</h1>
+<p class="font-h2 text-primary tracking-widest mb-1">Aapka Apna Legal Assistant</p>
+<p class="text-slate-400 font-label-caps uppercase text-sm tracking-widest opacity-80">Powered by Intelligence · Built for Justice</p>
+</div>
+<!-- Status & Progress -->
+<div class="mt-12 w-full max-w-md">
+<div class="flex justify-between items-center mb-2">
+<span class="text-[10px] uppercase font-bold tracking-widest text-[#C8A951]">System Ready</span>
+<span class="text-[10px] uppercase font-bold tracking-widest text-secondary">Verified by Maharashtra Law Soc.</span>
+</div>
+<div class="h-[2px] w-full bg-white/10 rounded-full overflow-hidden">
+<div class="h-full bg-gradient-to-r from-[#FF9933] via-white to-[#138808] w-[75%]"></div>
+</div>
+</div>
+<!-- Tip Card -->
+<div class="mt-16 glass-panel p-6 rounded-xl max-w-xl tricolor-border flex items-start gap-4">
+<span class="text-2xl">💡</span>
+<div>
+<p class="font-['Libre_Baskerville'] text-on-surface leading-relaxed">
+<span class="font-bold text-[#C8A951]">Be Specific</span> — Apna sawaal vistaar mein poochein. For example: "I was fined for not wearing a helmet in Pune, but I have a medical exemption."
+                </p>
+</div>
+</div>
+<!-- Quick Questions Grid -->
+<div class="mt-16 w-full max-w-4xl">
+<h3 class="font-h2 text-lg text-center mb-8 uppercase tracking-widest text-slate-300">Frequently Asked Questions</h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<!-- Card 1 -->
+<a href="2-chat.html" class="glass-panel p-5 rounded-xl text-left hover:border-[#C8A951]/50 transition-all group flex items-center gap-4 cursor-pointer">
+<div class="bg-[#C8A951]/10 p-3 rounded-lg group-hover:scale-110 transition-transform">
+<span class="text-2xl">🪖</span>
+</div>
+<div>
+<p class="text-sm font-bold text-on-surface">Bina helmet pakde gaye?</p>
+<p class="text-xs text-slate-500">Know your rights &amp; fine amount</p>
+</div>
+</a>
+<!-- Card 2 -->
+<a href="2-chat.html" class="glass-panel p-5 rounded-xl text-left hover:border-[#C8A951]/50 transition-all group flex items-center gap-4 cursor-pointer">
+<div class="bg-[#C8A951]/10 p-3 rounded-lg group-hover:scale-110 transition-transform">
+<span class="text-2xl">🚑</span>
+</div>
+<div>
+<p class="text-sm font-bold text-on-surface">Accident: Immediate Legal Steps</p>
+<p class="text-xs text-slate-500">Emergency compliance guide</p>
+</div>
+</a>
+<!-- Card 3 -->
+<a href="2-chat.html" class="glass-panel p-5 rounded-xl text-left hover:border-[#C8A951]/50 transition-all group flex items-center gap-4 cursor-pointer">
+<div class="bg-[#C8A951]/10 p-3 rounded-lg group-hover:scale-110 transition-transform">
+<span class="text-2xl">👮</span>
+</div>
+<div>
+<p class="text-sm font-bold text-on-surface">Handling a Bribe Request</p>
+<p class="text-xs text-slate-500">Legal way to report corruption</p>
+</div>
+</a>
+<!-- Card 4 -->
+<a href="2-chat.html" class="glass-panel p-5 rounded-xl text-left hover:border-[#C8A951]/50 transition-all group flex items-center gap-4 cursor-pointer">
+<div class="bg-[#C8A951]/10 p-3 rounded-lg group-hover:scale-110 transition-transform">
+<span class="text-2xl">📄</span>
+</div>
+<div>
+<p class="text-sm font-bold text-on-surface">DigiLocker Validity</p>
+<p class="text-xs text-slate-500">When soft copies are legally enough</p>
+</div>
+</a>
+<!-- Card 5 -->
+<a href="2-chat.html" class="glass-panel p-5 rounded-xl text-left hover:border-[#C8A951]/50 transition-all group flex items-center gap-4 cursor-pointer">
+<div class="bg-[#C8A951]/10 p-3 rounded-lg group-hover:scale-110 transition-transform">
+<span class="text-2xl">🚦</span>
+</div>
+<div>
+<p class="text-sm font-bold text-on-surface">Signal Jumping Dispute</p>
+<p class="text-xs text-slate-500">How to challenge a wrong e-Challan</p>
+</div>
+</a>
+<!-- Card 6 -->
+<a href="2-chat.html" class="glass-panel p-5 rounded-xl text-left hover:border-[#C8A951]/50 transition-all group flex items-center gap-4 cursor-pointer">
+<div class="bg-[#C8A951]/10 p-3 rounded-lg group-hover:scale-110 transition-transform">
+<span class="text-2xl">🛑</span>
+</div>
+<div>
+<p class="text-sm font-bold text-on-surface">Drunk Driving Laws</p>
+<p class="text-xs text-slate-500">Limits, penalties and procedures</p>
+</div>
+</a>
+<!-- Card 7 -->
+<a href="2-chat.html" class="glass-panel p-5 rounded-xl text-left hover:border-[#C8A951]/50 transition-all group flex items-center gap-4 cursor-pointer">
+<div class="bg-[#C8A951]/10 p-3 rounded-lg group-hover:scale-110 transition-transform">
+<span class="text-2xl">🚗</span>
+</div>
+<div>
+<p class="text-sm font-bold text-on-surface">Towing Rules in Mumbai</p>
+<p class="text-xs text-slate-500">Illegal parking and towing fees</p>
+</div>
+</a>
+<!-- Card 8 -->
+<a href="2-chat.html" class="glass-panel p-5 rounded-xl text-left hover:border-[#C8A951]/50 transition-all group flex items-center gap-4 cursor-pointer">
+<div class="bg-[#C8A951]/10 p-3 rounded-lg group-hover:scale-110 transition-transform">
+<span class="text-2xl">🕶️</span>
+</div>
+<div>
+<p class="text-sm font-bold text-on-surface">Tinted Glass Rules</p>
+<p class="text-xs text-slate-500">Permissible VLT percentages</p>
+</div>
+</a>
+<!-- Card 9 -->
+<a href="2-chat.html" class="glass-panel p-5 rounded-xl text-left hover:border-[#C8A951]/50 transition-all group flex items-center gap-4 cursor-pointer">
+<div class="bg-[#C8A951]/10 p-3 rounded-lg group-hover:scale-110 transition-transform">
+<span class="text-2xl">🆔</span>
+</div>
+<div>
+<p class="text-sm font-bold text-on-surface">Lost License Guide</p>
+<p class="text-xs text-slate-500">Applying for duplicate DL</p>
+</div>
+</a>
+<!-- Card 10 -->
+<a href="2-chat.html" class="glass-panel p-5 rounded-xl text-left hover:border-[#C8A951]/50 transition-all group flex items-center gap-4 cursor-pointer">
+<div class="bg-[#C8A951]/10 p-3 rounded-lg group-hover:scale-110 transition-transform">
+<span class="text-2xl">📢</span>
+</div>
+<div>
+<p class="text-sm font-bold text-on-surface">Loud Exhaust Fines</p>
+<p class="text-xs text-slate-500">Modification laws and decibel limits</p>
+</div>
+</a>
+<!-- Card 11 -->
+<a href="2-chat.html" class="glass-panel p-5 rounded-xl text-left hover:border-[#C8A951]/50 transition-all group flex items-center gap-4 cursor-pointer">
+<div class="bg-[#C8A951]/10 p-3 rounded-lg group-hover:scale-110 transition-transform">
+<span class="text-2xl">👩‍⚖️</span>
+</div>
+<div>
+<p class="text-sm font-bold text-on-surface">Court Summons Prep</p>
+<p class="text-xs text-slate-500">What to do if you're summoned</p>
+</div>
+</a>
+<!-- Card 12 -->
+<a href="2-chat.html" class="glass-panel p-5 rounded-xl text-left hover:border-[#C8A951]/50 transition-all group flex items-center gap-4 cursor-pointer">
+<div class="bg-[#C8A951]/10 p-3 rounded-lg group-hover:scale-110 transition-transform">
+<span class="text-2xl">📝</span>
+</div>
+<div>
+<p class="text-sm font-bold text-on-surface">Challan Payment</p>
+<p class="text-xs text-slate-500">Online portal verification guide</p>
+</div>
+</a>
+</div>
+</div>
+<!-- Chat Input Area (Fixed Bottom) -->
+<div class="fixed bottom-0 left-0 md:left-72 right-0 p-6 bg-gradient-to-t from-background via-background/90 to-transparent">
+<div class="max-w-4xl mx-auto relative group">
+<div class="absolute inset-0 bg-[#C8A951]/20 blur-xl group-focus-within:bg-[#C8A951]/40 transition-all duration-500 -z-10"></div>
+<div class="relative flex items-center glass-panel rounded-2xl border-white/20 p-2 shadow-2xl">
+<span class="material-symbols-outlined px-4 text-slate-400 group-focus-within:text-[#C8A951]" data-icon="chat">chat</span>
+<input id="hero-input" class="w-full bg-transparent border-none text-on-surface placeholder:text-slate-500 focus:ring-0 py-4 text-lg" placeholder="💬 Type your question here..." type="text" onkeydown="if(event.key==='Enter'&&this.value.trim())window.location.href='2-chat.html'"/>
+<button class="bg-[#C8A951] text-[#0B1120] p-4 rounded-xl flex items-center justify-center hover:scale-105 active:scale-95 transition-all" onclick="const i=document.getElementById('hero-input');if(i.value.trim())window.location.href='2-chat.html'">
+<span class="material-symbols-outlined" data-icon="send" data-weight="fill">send</span>
+</button>
+</div>
+<div class="mt-3 text-center">
+<p class="text-[10px] text-slate-500 uppercase tracking-[3px]">Confidential &amp; Encrypted AI Legal Assistant</p>
+</div>
+</div>
+</div>
+</main>
+<!-- Visual Accents (Hero Images) -->
+<div class="fixed top-24 right-12 w-96 h-96 opacity-10 pointer-events-none hidden xl:block">
+<img class="w-full h-full object-contain mix-blend-screen" data-alt="A macro cinematic shot of a bronze Lady Justice statue in a dark, atmospheric legal chamber. The lighting is dramatic, with warm gold highlights catching the edges of the scales and sword, while deep shadows of midnight blue dominate the background. Dust particles dance in a soft golden sunbeam, creating an aura of timeless wisdom and authority. The overall style is high-end, sophisticated, and deeply rooted in classical law." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCXPIOx1GHVxQEISDRWyj4M4yw3IkKs2Xpxs6bMEUdUxGFh2OtkBOHI0oi9dNLJRVfID2lVWIRClkjFNDz72k0mcozZEd0l600_MLHqOVf-OcyQOxsWiXwv1-GgpcWBIgAvkrJZeHPvIBRNi7FLXjcuOaw3Jgrbl9MXaaMv40luy_H7-1DTcxv8ZP_gDZTyRVzPQPr0HuV5P0C9snGW5SArpg40KAV76kdc8OyOXXFeefcn-Adcw-1-x4BDdRqupe92jQneIux9rAb7"/>
+</div>
+<script>
+function initTheme(){const s=localStorage.getItem('lf-theme');if(s==='light')document.documentElement.classList.remove('dark');else document.documentElement.classList.add('dark')}
+function toggleTheme(){const h=document.documentElement;h.classList.toggle('dark');localStorage.setItem('lf-theme',h.classList.contains('dark')?'dark':'light')}
+function toggleSidebar(){const s=document.getElementById('sidebar'),b=document.getElementById('sidebar-backdrop');s.classList.toggle('-translate-x-full');b.classList.toggle('hidden')}
+initTheme();
+</script>
+</body></html>
